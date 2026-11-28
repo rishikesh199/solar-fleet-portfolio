@@ -1,0 +1,60 @@
+dataset_name: pv_measurements
+schema_version: "1.0"
+grain: "Standardized interval generation per site per equipment"
+fields:
+  - name: site_id
+    type: string
+    nullable: false
+    description: "Standardized site identifier"
+  - name: system_id
+    type: string
+    nullable: false
+    description: "Standardized system identifier"
+  - name: equipment_id
+    type: string
+    nullable: false
+    description: "Standardized equipment identifier"
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+    description: "Observation timestamp in UTC"
+  - name: ac_power_kw
+    type: double
+    nullable: true
+    description: "Inverter AC power output in kW"
+  - name: dc_power_kw
+    type: double
+    nullable: true
+    description: "Array DC power input in kW"
+  - name: energy_kwh
+    type: double
+    nullable: true
+    description: "Generation energy in kWh"
+  - name: poa_irradiance_w_m2
+    type: double
+    nullable: true
+    description: "Plane-of-Array irradiance in W/m^2"
+  - name: ambient_temp_c
+    type: double
+    nullable: true
+    description: "Ambient temperature in Celsius"
+  - name: module_temp_c
+    type: double
+    nullable: true
+    description: "Module temperature in Celsius"
+  - name: inverter_efficiency
+    type: double
+    nullable: true
+    description: "AC / DC power ratio (0 to 1)"
+  - name: is_daytime
+    type: boolean
+    nullable: false
+    description: "Flag indicating astronomical daylight"
+  - name: data_quality_flag
+    type: string
+    nullable: false
+    description: "Status flag (VALID, SUSPECT, INTERPOLATED)"
+  - name: source_system
+    type: string
+    nullable: false
+    description: "Source system name ('pvdaq')"

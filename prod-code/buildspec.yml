@@ -1,0 +1,74 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - uname -a
+      - docker --version
+      - docker info --format '{{.Architecture}} / {{.ServerVersion}}'
+      - python3 --version || true
+      - sha256sum requirements-lambda.lock.txt docker/requirements-glue.lock.txt requirements.lock.txt Dockerfile.glue docker/Dockerfile buildspec.yml scripts/verify_glue_docker_runtime.py
+
+  pre_build:
+    commands:
+      - echo "=== STEP 1 - PULLING OFFICIAL AWS GLUE 4.0 RUNTIME IMAGE ==="
+      - docker pull public.ecr.aws/glue/aws-glue-libs:glue_libs_4.0.0_image_01@sha256:96328b13eb3f1d1328bbc790714e0ece2360400ac791c5c5c65cd49e9e178712
+      - docker image inspect public.ecr.aws/glue/aws-glue-libs:glue_libs_4.0.0_image_01@sha256:96328b13eb3f1d1328bbc790714e0ece2360400ac791c5c5c65cd49e9e178712 --format 'BASE_ID={{.Id}} ARCH={{.Architecture}} DIGESTS={{.RepoDigests}}'
+      - echo "=== STEP 2 - BUILDING BOTH PROJECT VALIDATION CONTAINERS ==="
+      - docker build -t solar-fleet-glue4-dfglue:ci -f Dockerfile.glue .
+      - docker build -t solar-fleet-glue4-test:latest -f docker/Dockerfile .
+      - docker image inspect solar-fleet-glue4-dfglue:ci --format 'DFGLUE_ID={{.Id}} ARCH={{.Architecture}}'
+      - docker image inspect solar-fleet-glue4-test:latest --format 'CLOUDDF_ID={{.Id}} ARCH={{.Architecture}}'
+
+  build:
+    commands:
+      - echo "=== STEP 3 - VERIFYING RUNTIME, SPARK/DELTA & FULL REGRESSION SUITE IN BOTH IMAGES ==="
+      - |
+        dfglue_rc=0
+        cloud_rc=0
+        docker run --rm --entrypoint "" -w /home/glue_user/workspace solar-fleet-glue4-dfglue:ci python3 scripts/verify_glue_docker_runtime.py --junit-xml /tmp/junit_dfglue.xml || dfglue_rc=$?
+        docker run --rm --entrypoint "" -w /home/glue_user/workspace solar-fleet-glue4-test:latest python3 scripts/verify_glue_docker_runtime.py --junit-xml /tmp/junit_cloud.xml || cloud_rc=$?
+        echo "RUNTIME_VERIFY_SUMMARY dfglue_rc=${dfglue_rc} cloud_rc=${cloud_rc}"
+        if [ "${dfglue_rc}" -ne 0 ] || [ "${cloud_rc}" -ne 0 ]; then
+          exit 1
+        fi
+
+  post_build:
+    commands:
+      - echo "=== STEP 4 - TRIVY IMAGE VULNERABILITY SCANS (OS + PYTHON + JAVA/JAR, INCLUDING UNFIXED) ==="
+      - |
+        TRIVY_VER="0.76.2"
+        curl -sSfL -o /tmp/trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VER}/trivy_${TRIVY_VER}_Linux-64bit.tar.gz"
+        curl -sSfL -o /tmp/trivy_checksums.txt "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VER}/trivy_${TRIVY_VER}_checksums.txt"
+        grep "trivy_${TRIVY_VER}_Linux-64bit.tar.gz" /tmp/trivy_checksums.txt | awk '{print $1 "  /tmp/trivy.tar.gz"}' | sha256sum -c -
+        tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy
+        trivy --version
+        trivy image --download-db-only
+        cat /root/.cache/trivy/db/metadata.json 2>/dev/null || true
+        echo ""
+        trivy_gate_rc=0
+        for IMG in solar-fleet-glue4-dfglue:ci solar-fleet-glue4-test:latest; do
+          SAFE_TAG=$(echo "${IMG}" | tr ':/' '__')
+          APP_DIR="/tmp/app_layer_${SAFE_TAG}"
+          rm -rf "${APP_DIR}" && mkdir -p "${APP_DIR}"
+          CID=$(docker create "${IMG}")
+          docker cp "${CID}:/home/glue_user/app_venv" "${APP_DIR}/app_venv"
+          docker cp "${CID}:/home/glue_user/workspace" "${APP_DIR}/workspace"
+          docker rm "${CID}" >/dev/null
+          trivy fs --timeout 10m --skip-db-update --pkg-types library --severity HIGH,CRITICAL --format json -o "/tmp/trivy_app_${SAFE_TAG}.json" "${APP_DIR}"
+          trivy image --timeout 15m --skip-db-update --pkg-types os,library --severity HIGH,CRITICAL --format json -o "/tmp/trivy_${SAFE_TAG}.json" "${IMG}"
+          python3 scripts/verify_glue_docker_runtime.py --summarize-trivy "/tmp/trivy_${SAFE_TAG}.json" "${IMG}" --app-report "/tmp/trivy_app_${SAFE_TAG}.json" || trivy_gate_rc=1
+        done
+        echo "ALL DOCKER RUNTIME VERIFICATION COMPLETED ON $(date -u). TRIVY_HIGH_CRIT_GATE_RC=${trivy_gate_rc}"
+        if [ "${trivy_gate_rc}" -ne 0 ]; then
+          exit "${trivy_gate_rc}"
+        fi
+
+artifacts:
+  files:
+    - Dockerfile.glue
+    - docker/Dockerfile
+    - docker/requirements-glue.txt
+    - docker/requirements-glue.lock.txt
+    - buildspec.yml
+    - scripts/verify_glue_docker_runtime.py

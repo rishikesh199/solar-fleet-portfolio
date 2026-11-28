@@ -1,0 +1,15 @@
+dataset_name: dim_equipment
+schema_version: "1.0"
+fields:
+  - name: equipment_key
+    type: integer
+    nullable: false
+  - name: equipment_id
+    type: string
+    nullable: false
+  - name: equipment_type
+    type: string
+    nullable: false
+  - name: manufacturer
+    type: string
+    nullable: true

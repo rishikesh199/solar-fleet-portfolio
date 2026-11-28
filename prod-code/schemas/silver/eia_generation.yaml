@@ -1,0 +1,32 @@
+dataset_name: eia_generation
+schema_version: "1.0"
+grain: "Standardized monthly regional solar generation"
+fields:
+  - name: period
+    type: string
+    nullable: false
+    description: "Period in YYYY-MM"
+  - name: state_code
+    type: string
+    nullable: false
+    description: "2-character state code (e.g. CA)"
+  - name: state_name
+    type: string
+    nullable: true
+    description: "Full state description"
+  - name: sector_id
+    type: integer
+    nullable: true
+    description: "Utility sector ID"
+  - name: sector_name
+    type: string
+    nullable: true
+    description: "Sector description"
+  - name: generation_mwh
+    type: double
+    nullable: true
+    description: "Net generation in MWh (converted from thousand MWh)"
+  - name: source_system
+    type: string
+    nullable: false
+    description: "'eia'"

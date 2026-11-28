@@ -1,0 +1,28 @@
+dataset_name: weather
+schema_version: "1.0"
+grain: "Standardized hourly weather per location"
+fields:
+  - name: location_id
+    type: string
+    nullable: false
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+  - name: ghi_w_m2
+    type: double
+    nullable: true
+  - name: dni_w_m2
+    type: double
+    nullable: true
+  - name: dhi_w_m2
+    type: double
+    nullable: true
+  - name: air_temp_c
+    type: double
+    nullable: true
+  - name: wind_speed_m_s
+    type: double
+    nullable: true
+  - name: source_system
+    type: string
+    nullable: false

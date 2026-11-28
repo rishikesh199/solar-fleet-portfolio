@@ -1,0 +1,21 @@
+dataset_name: fact_irradiance_hourly
+schema_version: "1.0"
+fields:
+  - name: weather_location_key
+    type: integer
+    nullable: false
+  - name: date_key
+    type: integer
+    nullable: false
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+  - name: ghi_w_m2
+    type: double
+    nullable: true
+  - name: dni_w_m2
+    type: double
+    nullable: true
+  - name: dhi_w_m2
+    type: double
+    nullable: true

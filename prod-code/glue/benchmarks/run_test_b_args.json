@@ -1,0 +1,7 @@
+{
+    "JobName": "solar-fleet-benchmark-stage1-dev",
+    "Arguments": {
+        "--benchmark_run_id": "remediation_10gb_20261031_060500_f8e21d",
+        "--target_gb": "10.0"
+    }
+}

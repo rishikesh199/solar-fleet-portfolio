@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments & secrets
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# AWS
+.aws/
+
+# Terraform
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+tfplan
+tfplan*
+**/tfplan*
+ignore/
+
+# Packaged archives & generated audit dumps
+*.zip
+temp_spark_log*
+*_audit_dump.json
+scripts/secret_scan_results.json
+scripts/*.json
+*.parquet
+
+# Benchmark & scale telemetry dumps
+stage3_1tb_*.json
+spark_metrics_*.json
+stage_level_*.json
+stage_spill_*.json
+temp_metrics_*/
+metrics_*/
+all_144_glue_runs_reconciled.json
+s3_canonical_inventory.json
+s3_both_1tb_runs_audit.json
+scale_manifest_*.json
+glue_billing_reconciliation.json
+response*.json
+eia_response.json
+nsrdb_response.json
+test_payload.json
+
+# Scratch files
+scratch/
+scratch_*
+*.tmp
+
+# Spark / Glue
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

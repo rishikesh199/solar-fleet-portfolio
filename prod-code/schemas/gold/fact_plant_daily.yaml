@@ -1,0 +1,52 @@
+dataset_name: fact_plant_daily
+schema_version: "1.0"
+grain: "One row per site per date"
+fields:
+  - name: site_key
+    type: integer
+    nullable: false
+    description: "Surrogate site key"
+  - name: date_key
+    type: integer
+    nullable: false
+    description: "Date key (YYYYMMDD)"
+  - name: daily_generation_kwh
+    type: double
+    nullable: false
+    description: "Total daily AC generation in kWh"
+  - name: expected_generation_kwh
+    type: double
+    nullable: true
+    description: "Expected generation in kWh"
+  - name: peak_power_kw
+    type: double
+    nullable: true
+    description: "Peak recorded power in kW"
+  - name: performance_ratio
+    type: double
+    nullable: true
+    description: "Standardized Performance Ratio (0 to 1)"
+  - name: capacity_factor
+    type: double
+    nullable: true
+    description: "Capacity factor (0 to 1)"
+  - name: specific_yield_kwh_kwp
+    type: double
+    nullable: true
+    description: "Specific yield in kWh/kWp"
+  - name: avg_irradiance_w_m2
+    type: double
+    nullable: true
+    description: "Average daylight irradiance in W/m^2"
+  - name: peak_sun_hours
+    type: double
+    nullable: true
+    description: "Peak sun hours (kWh/m^2/day)"
+  - name: availability_pct
+    type: double
+    nullable: true
+    description: "Plant daylight data availability percentage"
+  - name: plant_rank
+    type: integer
+    nullable: true
+    description: "Fleet rank for date based on PR"

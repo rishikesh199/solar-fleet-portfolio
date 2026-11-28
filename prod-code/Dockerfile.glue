@@ -1,0 +1,55 @@
+# ==============================================================================
+# Enterprise Solar Fleet Data Platform - AWS Glue 4.0 Docker Development Environment
+#
+# Base Image: Official AWS Glue 4.0 Docker Image from Amazon ECR Public
+# Includes: Apache Spark 3.3.0, Delta Lake 2.2.0, Hadoop 3.3.3, Python 3.10+
+# Reference: https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-libraries.html
+# ==============================================================================
+FROM public.ecr.aws/glue/aws-glue-libs:glue_libs_4.0.0_image_01@sha256:96328b13eb3f1d1328bbc790714e0ece2360400ac791c5c5c65cd49e9e178712
+
+LABEL maintainer="Enterprise Solar Fleet Data Platform Team" \
+      description="Local testing and development container mirroring AWS Glue 4.0 runtime" \
+      runtime="aws-glue-4.0" \
+      spark_version="3.3.0" \
+      delta_version="2.2.0"
+
+# Standard non-root execution (minimal image without git/curl or disabled SSL)
+USER glue_user
+WORKDIR /home/glue_user/workspace
+
+# Set environment variables for Glue and Spark
+ENV PYTHONPATH="/home/glue_user/workspace:/home/glue_user/aws-glue-libs/PyGlue.zip:${SPARK_HOME}/python/lib/py4j-0.10.9.5-src.zip:${SPARK_HOME}/python:${PYTHONPATH}" \
+    VIRTUAL_ENV="/home/glue_user/app_venv" \
+    PATH="/home/glue_user/app_venv/bin:/home/glue_user/.local/bin:${PATH}" \
+    PYSPARK_PYTHON="/home/glue_user/app_venv/bin/python3" \
+    PYSPARK_DRIVER_PYTHON="/home/glue_user/app_venv/bin/python3"
+
+# Copy pinned non-conflicting Glue 4.0 requirements & persisted lockfile (preserves Spark 3.3.0 / Delta 2.2.0)
+COPY --chown=glue_user:glue_user docker/requirements-glue.txt docker/requirements-glue.lock.txt /home/glue_user/workspace/
+RUN python3 -m venv /home/glue_user/app_venv && \
+    /home/glue_user/app_venv/bin/python -m pip install --no-cache-dir --upgrade pip==26.3 && \
+    (/home/glue_user/app_venv/bin/python -m pip uninstall -y setuptools || true) && \
+    /home/glue_user/app_venv/bin/python -m pip install --no-cache-dir --no-deps -r /home/glue_user/workspace/requirements-glue.lock.txt
+
+# Copy core platform code and safe non-secret repo contracts needed by unit tests
+COPY --chown=glue_user:glue_user glue/ /home/glue_user/workspace/glue/
+COPY --chown=glue_user:glue_user ingestion/ /home/glue_user/workspace/ingestion/
+COPY --chown=glue_user:glue_user schemas/ /home/glue_user/workspace/schemas/
+COPY --chown=glue_user:glue_user configs/ /home/glue_user/workspace/configs/
+COPY --chown=glue_user:glue_user orchestration/ /home/glue_user/workspace/orchestration/
+COPY --chown=glue_user:glue_user sql/ /home/glue_user/workspace/sql/
+COPY --chown=glue_user:glue_user scripts/ /home/glue_user/workspace/scripts/
+COPY --chown=glue_user:glue_user infra/ /home/glue_user/workspace/infra/
+COPY --chown=glue_user:glue_user docker/ /home/glue_user/workspace/docker/
+COPY --chown=glue_user:glue_user .github/workflows/ /home/glue_user/workspace/.github/workflows/
+COPY --chown=glue_user:glue_user .gitignore .dockerignore docker-compose.yml Dockerfile.glue buildspec.yml requirements.txt requirements.lock.txt requirements-lambda.txt requirements-lambda.lock.txt pytest.ini /home/glue_user/workspace/
+COPY --chown=glue_user:glue_user tests/ /home/glue_user/workspace/tests/
+
+# Expose ports for Spark UI (4040) and optional JupyterLab (8888)
+EXPOSE 4040 8888
+
+# Clear base image shell-wrapper entrypoint so direct python3/pytest commands run cleanly
+ENTRYPOINT []
+
+# Default to executing the automated test suite inside the isolated app_venv
+CMD ["/home/glue_user/app_venv/bin/python3", "-m", "pytest", "tests/unit", "-v", "--tb=short"]

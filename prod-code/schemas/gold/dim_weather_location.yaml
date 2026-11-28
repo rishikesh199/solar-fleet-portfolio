@@ -1,0 +1,12 @@
+dataset_name: dim_weather_location
+schema_version: "1.0"
+fields:
+  - name: weather_location_key
+    type: integer
+    nullable: false
+  - name: location_id
+    type: string
+    nullable: false
+  - name: geography_key
+    type: integer
+    nullable: false

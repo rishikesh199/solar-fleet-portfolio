@@ -1,0 +1,15 @@
+dataset_name: dim_system
+schema_version: "1.0"
+fields:
+  - name: system_key
+    type: integer
+    nullable: false
+  - name: system_id
+    type: string
+    nullable: false
+  - name: site_key
+    type: integer
+    nullable: false
+  - name: system_type
+    type: string
+    nullable: true

@@ -1,0 +1,1 @@
+CREATE SCHEMA IF NOT EXISTS solar_analytics;

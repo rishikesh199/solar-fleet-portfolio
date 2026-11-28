@@ -1,0 +1,118 @@
+source_name: pvdaq
+dataset_name: pv_performance
+schema_version: "2.0"
+description: "Preserved source-faithful NREL OpenEDI PVDAQ EAV measurements and metric metadata."
+fields:
+  - name: system_id
+    type: string
+    nullable: false
+    description: "Identifier of the solar PV system"
+  - name: measured_on
+    type: string
+    nullable: false
+    description: "Original measurement timestamp string from source"
+  - name: utc_measured_on
+    type: timestamp
+    nullable: true
+    description: "Normalized UTC timestamp"
+  - name: metric_id
+    type: string
+    nullable: false
+    description: "Sensor metric identifier from OpenEDI/source"
+  - name: raw_value
+    type: double
+    nullable: true
+    description: "Raw uncalibrated sensor measurement"
+  - name: _ingest_timestamp
+    type: timestamp
+    nullable: false
+    description: "Time record was ingested (UTC)"
+  - name: _ingestion_run_id
+    type: string
+    nullable: false
+    description: "UUID of ingestion run"
+  - name: _source_system
+    type: string
+    nullable: false
+    description: "Constant 'pvdaq'"
+  - name: _file_name
+    type: string
+    nullable: false
+    description: "Source file or key name"
+  - name: _record_hash
+    type: string
+    nullable: false
+    description: "Deterministic SHA-256 record hash"
+
+eav_measurements:
+  path: "bronze/pvdaq_measurements/"
+  grain: "One row per system per metric per measurement timestamp"
+  fields:
+    - name: system_id
+      type: string
+      nullable: false
+      description: "Identifier of the solar PV system"
+    - name: measured_on
+      type: string
+      nullable: false
+      description: "Original measurement timestamp string from source"
+    - name: utc_measured_on
+      type: timestamp
+      nullable: true
+      description: "Normalized UTC timestamp"
+    - name: metric_id
+      type: string
+      nullable: false
+      description: "Sensor metric identifier from OpenEDI/source"
+    - name: raw_value
+      type: double
+      nullable: true
+      description: "Raw uncalibrated sensor measurement"
+    - name: _ingest_timestamp
+      type: timestamp
+      nullable: false
+      description: "Time record was ingested (UTC)"
+    - name: _ingestion_run_id
+      type: string
+      nullable: false
+      description: "UUID of ingestion run"
+    - name: _source_system
+      type: string
+      nullable: false
+      description: "Constant 'pvdaq'"
+    - name: _file_name
+      type: string
+      nullable: false
+      description: "Source file or key name"
+    - name: _record_hash
+      type: string
+      nullable: false
+      description: "Deterministic SHA-256 record hash"
+
+metric_metadata:
+  path: "bronze/pvdaq_metric_metadata/"
+  grain: "One row per metric definition"
+  fields:
+    - name: metric_id
+      type: string
+      nullable: false
+    - name: common_name
+      type: string
+      nullable: false
+      description: "Canonical metric name (e.g. ac_power, dc_power, poa_irradiance)"
+    - name: unit
+      type: string
+      nullable: true
+      description: "Engineering unit reported by metadata (e.g. W, kW, deg C, W/m2)"
+    - name: scale_factor
+      type: double
+      nullable: true
+      description: "Multiplier calibration factor"
+    - name: offset
+      type: double
+      nullable: true
+      description: "Offset calibration factor"
+
+derived_wide_layer:
+  target_path: "silver/pv_measurements_wide/"
+  description: "Wide analytical representation produced by pivoting and calibrating EAV measurements in Silver layer"

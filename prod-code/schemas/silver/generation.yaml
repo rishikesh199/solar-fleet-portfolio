@@ -1,0 +1,34 @@
+dataset_name: generation
+schema_version: "1.0"
+grain: "Standardized interval generation per system"
+fields:
+  - name: system_id
+    type: string
+    nullable: false
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+  - name: ac_power_kw
+    type: double
+    nullable: true
+  - name: dc_power_kw
+    type: double
+    nullable: true
+  - name: ambient_temp_c
+    type: double
+    nullable: true
+  - name: module_temp_c
+    type: double
+    nullable: true
+  - name: energy_kwh
+    type: double
+    nullable: true
+  - name: energy_derivation_method
+    type: string
+    nullable: true
+  - name: data_quality_flag
+    type: string
+    nullable: true
+  - name: source_system
+    type: string
+    nullable: false

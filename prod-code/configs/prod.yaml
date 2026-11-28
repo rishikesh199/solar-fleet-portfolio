@@ -1,0 +1,164 @@
+# ==============================================================================
+# Enterprise Solar Fleet Data Platform — Environment Configuration: PROD
+# Same-Account Isolated Foundation Configuration
+# ==============================================================================
+
+environment: "prod"
+aws_region: "us-east-1"
+aws_account_id: "458563125213"
+
+pipeline:
+  version: "2.4.0"
+  status: "FOUNDATION-SECURITY-CLOSED / WORKLOAD-PENDING"
+  max_retries: 5
+  retry_backoff_base_seconds: 10
+  execution_modes:
+    - "bootstrap"
+    - "incremental"
+    - "backfill"
+    - "reprocess"
+    - "dry-run"
+  cost_limits:
+    total_budget_usd: 98.00
+    operational_ceiling_usd: 78.40
+    mandatory_reserve_usd: 19.60
+
+storage:
+  bucket_name: "solar-fleet-data-prod-213d3bb7"
+  kms_key_alias: "alias/solar-fleet-key-prod"
+  kms_key_arn: "arn:aws:kms:us-east-1:458563125213:key/386a0a26-e769-4663-985a-ddace33984d2"
+  prefixes:
+    raw: "raw/"
+    bronze: "bronze/"
+    silver: "silver/"
+    gold: "gold/"
+    gold_facts: "gold/facts/"
+    gold_dimensions: "gold/dimensions/"
+    gold_published: "gold/published/"
+    quarantine: "quarantine/"
+    lineage: "lineage/"
+    audit: "audit/pipeline_runs/"
+    temp: "temp/"
+
+dynamodb:
+  control_table: "solar-fleet-ingestion-control-prod"
+  audit_table: "solar-fleet-audit-log-prod"
+  billing_mode: "PAY_PER_REQUEST"
+
+iam:
+  glue_execution_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-glue-execution-role"
+  lambda_execution_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-lambda-execution-role"
+  stepfunctions_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-stepfunctions-role"
+  codebuild_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-codebuild-role"
+  operator_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-operator-role"
+  readonly_role: "arn:aws:iam::458563125213:role/solar-fleet-prod-readonly-role"
+
+redshift:
+  workgroup_name: "solar-fleet-prod"
+  database_name: "solar_fleet_prod"
+  schema_name: "solar_analytics"
+  secret_name: "solar-fleet/redshift-credentials-prod"
+  create_resources: false
+  compute_sharing: true
+  database_status: "PENDING_CREATION_AT_CUTOVER"
+  # DEV CURRENTLY USES default-workgroup. PROD IS CONFIGURED TO USE THE SAME WORKGROUP AFTER solar_fleet_prod IS CREATED DURING AN APPROVED CUTOVER.
+  # Note: One database-creation DDL attempt (CREATE DATABASE solar_fleet_prod;) was submitted via Statement ID 0050a8be-eef3-4aa9-a286-3fe83404bac1
+  # and failed with 'permission denied to create database'. No successful PROD database, schema/table DDL or production data DML was established by that attempt.
+  # Physical DB creation requires superuser elevation at promotion cutover.
+  # Shared workgroup 'default-workgroup' provides logical separation but no compute isolation.
+  # Dedicated production workgroup remains a Day-2 operational requirement.
+
+glue:
+  catalog_databases:
+    main: "solar_fleet_prod"
+    bronze: "solar_bronze_prod"
+    silver: "solar_silver_prod"
+    gold: "solar_gold_prod"
+    ops: "solar_ops_prod"
+  worker_type: "G.1X"
+  number_of_workers: 2
+  timeout_minutes: 60
+
+sources:
+  pvdaq:
+    dataset_name: "pv_performance"
+    enabled: true
+    source_type: "s3_archive"
+    upstream_bucket: "oedi-data-lake"
+    upstream_prefix: "pvdaq/2023-solar-data-prize/2105_OEDI/data/"
+    grain: "equipment-channel observations"
+    lookback_window_days: 0
+    primary_business_keys:
+      - "site_key"
+      - "equipment_key"
+      - "event_timestamp_utc"
+
+  nsrdb:
+    dataset_name: "solar_weather"
+    enabled: true
+    source_type: "rest_api"
+    endpoint: "https://developer.nrel.gov/api/nsrdb/v2/solar/"
+    api_key_secret_name: "solar-fleet/nrel-api-key-prod"
+    product: "nsrdb-GOES-aggregated-v4-0-0-download"
+    grain: "hourly solar irradiance and surface meteorology by location"
+    lookback_window_days: 30
+    primary_business_keys:
+      - "weather_location_key"
+      - "event_timestamp_utc"
+
+  nasa_power:
+    dataset_name: "meteorology"
+    enabled: true
+    source_type: "rest_api"
+    endpoint: "https://power.larc.nasa.gov/api/temporal/hourly/point"
+    community: "RE"
+    grain: "hourly surface meteorology and global irradiance by location"
+    lookback_window_days: 7
+    primary_business_keys:
+      - "weather_location_key"
+      - "event_timestamp_utc"
+
+  eia923:
+    dataset_name: "electricity_generation"
+    enabled: true
+    source_type: "rest_api"
+    endpoint: "https://api.eia.gov/v2/electricity/electric-power-operational-data/data/"
+    api_key_secret_name: "solar-fleet/eia-api-key-prod"
+    frequency: "monthly"
+    grain: "monthly utility-scale solar generation by state and sector"
+    lookback_window_days: 90
+    primary_business_keys:
+      - "state"
+      - "period"
+      - "fuel_type"
+      - "sector"
+
+  eia861m:
+    dataset_name: "retail_rates"
+    enabled: true
+    source_type: "rest_api"
+    endpoint: "https://api.eia.gov/v2/electricity/retail-sales/data/"
+    api_key_secret_name: "solar-fleet/eia-api-key-prod"
+    frequency: "monthly"
+    grain: "monthly utility retail electricity prices, sales, and revenues by state and sector"
+    lookback_window_days: 90
+    primary_business_keys:
+      - "state"
+      - "period"
+      - "sector"
+
+data_quality:
+  thresholds:
+    completeness_min: 0.99
+    uniqueness_min: 1.00
+    solar_generation_non_negative: true
+    irradiance_bounds:
+      ghi_min_w_m2: 0.0
+      ghi_max_w_m2: 1500.0
+      dni_min_w_m2: 0.0
+      dni_max_w_m2: 1200.0
+    temperature_bounds:
+      temp_min_c: -60.0
+      temp_max_c: 65.0
+  quarantine_action: "isolate_and_alert"
+  alert_sns_topic: "arn:aws:sns:us-east-1:458563125213:solar-fleet-alerts-prod"

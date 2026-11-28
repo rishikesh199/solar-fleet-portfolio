@@ -1,0 +1,19 @@
+dataset_name: fact_weather_hourly
+schema_version: "1.0"
+grain: "Hourly weather by location"
+fields:
+  - name: weather_location_key
+    type: integer
+    nullable: false
+  - name: date_key
+    type: integer
+    nullable: false
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+  - name: air_temp_c
+    type: double
+    nullable: true
+  - name: wind_speed_m_s
+    type: double
+    nullable: true

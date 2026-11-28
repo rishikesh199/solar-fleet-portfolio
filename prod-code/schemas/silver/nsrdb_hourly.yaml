@@ -1,0 +1,64 @@
+dataset_name: nsrdb_hourly
+schema_version: "1.0"
+grain: "Standardized hourly radiation per grid location"
+fields:
+  - name: location_id
+    type: string
+    nullable: false
+    description: "Grid centroid coordinate identifier"
+  - name: latitude
+    type: double
+    nullable: false
+    description: "Centroid latitude"
+  - name: longitude
+    type: double
+    nullable: false
+    description: "Centroid longitude"
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+    description: "Hourly timestamp in UTC"
+  - name: ghi_w_m2
+    type: double
+    nullable: true
+    description: "Global Horizontal Irradiance in W/m^2"
+  - name: dni_w_m2
+    type: double
+    nullable: true
+    description: "Direct Normal Irradiance in W/m^2"
+  - name: dhi_w_m2
+    type: double
+    nullable: true
+    description: "Diffuse Horizontal Irradiance in W/m^2"
+  - name: clearsky_ghi_w_m2
+    type: double
+    nullable: true
+    description: "Clear-sky GHI in W/m^2"
+  - name: air_temp_c
+    type: double
+    nullable: true
+    description: "Ambient air temperature in Celsius"
+  - name: wind_speed_m_s
+    type: double
+    nullable: true
+    description: "Wind speed at 10m in m/s"
+  - name: surface_pressure_hpa
+    type: double
+    nullable: true
+    description: "Surface pressure in hPa"
+  - name: relative_humidity_pct
+    type: double
+    nullable: true
+    description: "Relative humidity percentage"
+  - name: solar_zenith_angle_deg
+    type: double
+    nullable: true
+    description: "Solar zenith angle in degrees"
+  - name: is_daytime
+    type: boolean
+    nullable: false
+    description: "True if solar_zenith_angle_deg < 90.0"
+  - name: source_system
+    type: string
+    nullable: false
+    description: "'nsrdb'"

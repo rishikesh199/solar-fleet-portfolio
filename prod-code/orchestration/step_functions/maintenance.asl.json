@@ -1,0 +1,21 @@
+{
+  "Comment": "Weekly maintenance state machine",
+  "StartAt": "OptimizeDelta",
+  "States": {
+    "OptimizeDelta": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Next": "VacuumDelta"
+    },
+    "VacuumDelta": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Next": "CleanupStaleCheckpoints"
+    },
+    "CleanupStaleCheckpoints": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "End": true
+    }
+  }
+}

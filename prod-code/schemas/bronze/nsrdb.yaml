@@ -1,0 +1,97 @@
+source_name: nsrdb
+dataset_name: solar_weather
+schema_version: "1.0"
+grain: "One row per location per hourly reading"
+fields:
+  - name: latitude
+    type: double
+    nullable: false
+    description: "Grid centroid latitude"
+  - name: longitude
+    type: double
+    nullable: false
+    description: "Grid centroid longitude"
+  - name: raw_timestamp
+    type: string
+    nullable: false
+    description: "Original timestamp from source"
+  - name: year
+    type: integer
+    nullable: false
+    description: "Observation year"
+  - name: month
+    type: integer
+    nullable: false
+    description: "Observation month"
+  - name: day
+    type: integer
+    nullable: false
+    description: "Observation day"
+  - name: hour
+    type: integer
+    nullable: false
+    description: "Observation hour (0-23 UTC)"
+  - name: ghi
+    type: double
+    nullable: true
+    description: "Global Horizontal Irradiance"
+  - name: dni
+    type: double
+    nullable: true
+    description: "Direct Normal Irradiance"
+  - name: dhi
+    type: double
+    nullable: true
+    description: "Diffuse Horizontal Irradiance"
+  - name: air_temperature
+    type: double
+    nullable: true
+    description: "Air temperature at 2m (Celsius)"
+  - name: wind_speed
+    type: double
+    nullable: true
+    description: "Wind speed at 10m (m/s)"
+  - name: wind_direction
+    type: double
+    nullable: true
+    description: "Wind direction (degrees)"
+  - name: surface_pressure
+    type: double
+    nullable: true
+    description: "Surface pressure (hPa)"
+  - name: relative_humidity
+    type: double
+    nullable: true
+    description: "Relative humidity (%)"
+  - name: solar_zenith_angle
+    type: double
+    nullable: true
+    description: "Solar zenith angle (degrees)"
+  - name: clearsky_ghi
+    type: double
+    nullable: true
+    description: "Clear-sky GHI (W/m^2)"
+  - name: clearsky_dni
+    type: double
+    nullable: true
+    description: "Clear-sky DNI (W/m^2)"
+  - name: clearsky_dhi
+    type: double
+    nullable: true
+    description: "Clear-sky DHI (W/m^2)"
+  - name: _ingest_timestamp
+    type: timestamp
+    nullable: false
+    description: "Ingestion timestamp (UTC)"
+  - name: _ingestion_run_id
+    type: string
+    nullable: false
+    description: "UUID of ingestion run"
+  - name: _source_system
+    type: string
+    nullable: false
+    description: "Constant 'nsrdb'"
+  - name: _record_hash
+    type: string
+    nullable: false
+    description: "Deterministic SHA-256 record hash"

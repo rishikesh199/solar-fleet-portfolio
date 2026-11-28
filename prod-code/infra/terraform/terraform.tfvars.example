@@ -1,0 +1,4 @@
+environment = "dev"
+aws_region = "us-east-1"
+project_name = "solar-fleet"
+alert_email = "admin@example.com"

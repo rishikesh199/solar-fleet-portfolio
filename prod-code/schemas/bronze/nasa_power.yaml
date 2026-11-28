@@ -1,0 +1,69 @@
+source_name: nasa_power
+dataset_name: meteorology
+schema_version: "1.0"
+grain: "One row per coordinate per hourly reading"
+fields:
+  - name: latitude
+    type: double
+    nullable: false
+    description: "Grid latitude"
+  - name: longitude
+    type: double
+    nullable: false
+    description: "Grid longitude"
+  - name: raw_timestamp
+    type: string
+    nullable: false
+    description: "Hourly timestamp string (YYYYMMDDHH)"
+  - name: t2m
+    type: double
+    nullable: true
+    description: "Temperature at 2 Meters (Celsius)"
+  - name: allsky_sfc_sw_dwn
+    type: double
+    nullable: true
+    description: "All Sky Surface Shortwave Downward Irradiance (W/m^2)"
+  - name: clrsky_sfc_sw_dwn
+    type: double
+    nullable: true
+    description: "Clear Sky Surface Shortwave Downward Irradiance (W/m^2)"
+  - name: ws2m
+    type: double
+    nullable: true
+    description: "Wind Speed at 2 Meters (m/s)"
+  - name: ws10m
+    type: double
+    nullable: true
+    description: "Wind Speed at 10 Meters (m/s)"
+  - name: wd2m
+    type: double
+    nullable: true
+    description: "Wind Direction at 2 Meters (Degrees)"
+  - name: rh2m
+    type: double
+    nullable: true
+    description: "Relative Humidity at 2 Meters (%)"
+  - name: prectotcorr
+    type: double
+    nullable: true
+    description: "Precipitation Corrected (mm/hr)"
+  - name: ps
+    type: double
+    nullable: true
+    description: "Surface Pressure (kPa)"
+  - name: _ingest_timestamp
+    type: timestamp
+    nullable: false
+    description: "Ingestion timestamp (UTC)"
+  - name: _ingestion_run_id
+    type: string
+    nullable: false
+    description: "UUID of ingestion run"
+  - name: _source_system
+    type: string
+    nullable: false
+    description: "Constant 'nasa_power'"
+  - name: _record_hash
+    type: string
+    nullable: false
+    description: "Deterministic SHA-256 record hash"

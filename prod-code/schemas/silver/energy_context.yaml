@@ -1,0 +1,16 @@
+dataset_name: energy_context
+schema_version: "1.0"
+grain: "Contextual energy data per plant/region per hour"
+fields:
+  - name: plant_id
+    type: string
+    nullable: false
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+  - name: market_price_usd_mwh
+    type: double
+    nullable: true
+  - name: grid_demand_mwh
+    type: double
+    nullable: true

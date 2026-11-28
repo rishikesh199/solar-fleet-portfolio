@@ -1,0 +1,648 @@
+{
+  "Comment": "Enterprise Solar Fleet Data Pipeline Orchestrator",
+  "StartAt": "ValidateConfig",
+  "States": {
+    "ValidateConfig": {
+      "Type": "Pass",
+      "Next": "ParallelIngestion"
+    },
+    "ParallelIngestion": {
+      "Type": "Parallel",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "ParallelBronzeProcessing",
+      "Branches": [
+        {
+          "StartAt": "IngestNSRDB",
+          "States": {
+            "IngestNSRDB": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "solar-fleet-nsrdb-ingestion-dev",
+                "Payload.$": "$"
+              },
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "NotifyFailure"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "StartAt": "IngestNASA",
+          "States": {
+            "IngestNASA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "solar-fleet-nasa-power-ingestion-dev",
+                "Payload.$": "$"
+              },
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "NotifyFailure"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "StartAt": "IngestEIA",
+          "States": {
+            "IngestEIA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "solar-fleet-eia-ingestion-dev",
+                "Payload.$": "$"
+              },
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "NotifyFailure"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "StartAt": "IngestPVDAQ",
+          "States": {
+            "IngestPVDAQ": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "solar-fleet-pvdaq-ingestion-dev",
+                "Payload.$": "$"
+              },
+              "End": true,
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "NotifyFailure"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ParallelBronzeProcessing": {
+      "Type": "Parallel",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "SilverStandardize",
+      "Branches": [
+        {
+          "StartAt": "BronzePVDAQ",
+          "States": {
+            "BronzePVDAQ": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-01_bronze_pvdaq-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "BronzeNSRDB",
+          "States": {
+            "BronzeNSRDB": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-02_bronze_nsrdb-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "BronzeNASA",
+          "States": {
+            "BronzeNASA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-03_bronze_nasa_power-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "BronzeEIA",
+          "States": {
+            "BronzeEIA": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-04_bronze_eia-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ]
+    },
+    "SilverStandardize": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-05_silver_standardize-dev"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "SilverDeduplicate"
+    },
+    "SilverDeduplicate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-06_silver_deduplicate-dev"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "SilverEnrich"
+    },
+    "SilverEnrich": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-07_silver_enrich-dev"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "RunMultiSourceDataQuality"
+    },
+    "RunMultiSourceDataQuality": {
+      "Type": "Parallel",
+      "ResultPath": "$.multi_source_dq_result",
+      "Branches": [
+        {
+          "StartAt": "DQSilverNSRDB",
+          "States": {
+            "DQSilverNSRDB": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-dq_runner-dev",
+                "Arguments": {
+                  "--source": "nsrdb",
+                  "--layer": "silver",
+                  "--table_name": "nsrdb_hourly"
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "DQSilverNASAPower",
+          "States": {
+            "DQSilverNASAPower": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-dq_runner-dev",
+                "Arguments": {
+                  "--source": "nasa_power",
+                  "--layer": "silver",
+                  "--table_name": "nasa_power_hourly"
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "DQSilverEIAGeneration",
+          "States": {
+            "DQSilverEIAGeneration": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-dq_runner-dev",
+                "Arguments": {
+                  "--source": "eia",
+                  "--layer": "silver",
+                  "--table_name": "eia_generation"
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "DQSilverEIARetail",
+          "States": {
+            "DQSilverEIARetail": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-dq_runner-dev",
+                "Arguments": {
+                  "--source": "eia_retail",
+                  "--layer": "silver",
+                  "--table_name": "eia_retail_rates"
+                }
+              },
+              "End": true
+            }
+          }
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "QuarantineAlert"
+        }
+      ],
+      "Next": "RunDataQuality"
+    },
+    "RunDataQuality": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-dq_runner-dev",
+        "Arguments": {
+          "--source": "pvdaq",
+          "--layer": "silver",
+          "--table_name": "pv_measurements"
+        }
+      },
+      "ResultPath": "$.dq_result",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "QuarantineAlert"
+        }
+      ],
+      "Next": "GoldDimensions"
+    },
+    "QuarantineAlert": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:solar-fleet-alerts-dev",
+        "Message": "Data Quality Threshold Alert: Critical defects detected. Records quarantined."
+      },
+      "Next": "NotifyFailure"
+    },
+    "GoldDimensions": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-08_gold_dimensions-dev"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "GoldGeneration"
+    },
+    "GoldGeneration": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "solar-fleet-09_gold_generation-dev"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "GoldDependentFacts"
+    },
+    "GoldDependentFacts": {
+      "Type": "Parallel",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "RedshiftLoad",
+      "Branches": [
+        {
+          "StartAt": "GoldEnergyLoss",
+          "States": {
+            "GoldEnergyLoss": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-10_gold_energy_loss-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "GoldDailyMetrics",
+          "States": {
+            "GoldDailyMetrics": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {
+                "JobName": "solar-fleet-11_gold_daily_metrics-dev"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.TaskFailed",
+                    "Glue.ConcurrentRunsExceededException"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 2,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ]
+    },
+    "RedshiftLoad": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "ResultPath": "$.redshift_load_result",
+      "Parameters": {
+        "JobName": "solar-fleet-12_publish_redshift-dev",
+        "Arguments": {
+          "--redshift_database": "solar_fleet_real_5y",
+          "--redshift_workgroup": "solar-fleet-dev",
+          "--environment": "dev"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "FailureAlert"
+        }
+      ],
+      "Next": "PostValidation"
+    },
+    "PostValidation": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.redshift_load_result.JobRunState",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.redshift_load_result.JobRunState",
+              "StringEquals": "SUCCEEDED"
+            }
+          ],
+          "Next": "NotifySuccess"
+        }
+      ],
+      "Default": "FailureAlert"
+    },
+    "NotifySuccess": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:solar-fleet-alerts-dev",
+        "Message": "Solar Fleet pipeline, Redshift staging load, and serving validation succeeded."
+      },
+      "Next": "PublishSuccess"
+    },
+    "PublishSuccess": {
+      "Type": "Succeed"
+    },
+    "FailureAlert": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:solar-fleet-alerts-dev",
+        "Message": "Solar Fleet pipeline failed during ETL or Redshift validation."
+      },
+      "Next": "NotifyFailure"
+    },
+    "NotifyFailure": {
+      "Type": "Fail"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "Schedules": [
+    {
+      "Name": "daily_pipeline",
+      "ScheduleExpression": "cron(0 6 * * ? *)",
+      "State": "DISABLED"
+    },
+    {
+      "Name": "hourly_api_health",
+      "ScheduleExpression": "cron(0 * * * ? *)",
+      "State": "DISABLED"
+    },
+    {
+      "Name": "weekly_maintenance",
+      "ScheduleExpression": "cron(0 2 ? * SUN *)",
+      "State": "DISABLED"
+    }
+  ]
+}

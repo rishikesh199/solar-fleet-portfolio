@@ -1,0 +1,30 @@
+{
+    "Name": "solar-fleet-benchmark-remediation-dev",
+    "Description": "Remediated Four-Source Benchmark Integration Test (2 G.1X workers, anti-small-file)",
+    "Role": "arn:aws:iam::458563125213:role/solar-fleet-glue-execution-dev",
+    "ExecutionProperty": {
+        "MaxConcurrentRuns": 1
+    },
+    "Command": {
+        "Name": "glueetl",
+        "ScriptLocation": "s3://solar-fleet-data-dev-dce2bda6/scripts/glue/benchmarks/benchmark_remediation_test.py",
+        "PythonVersion": "3"
+    },
+    "DefaultArguments": {
+        "--environment": "dev",
+        "--data_lake_bucket": "solar-fleet-data-dev-dce2bda6",
+        "--datalake-formats": "delta",
+        "--job-language": "python",
+        "--job-bookmark-option": "job-bookmark-disable",
+        "--enable-metrics": "true",
+        "--enable-spark-ui": "true",
+        "--spark-event-logs-path": "s3://solar-fleet-data-dev-dce2bda6/scale-tests/spark-logs/",
+        "--enable-continuous-cloudwatch-log": "true",
+        "--extra-py-files": "s3://solar-fleet-data-dev-dce2bda6/scripts/glue/glue_package.zip"
+    },
+    "MaxRetries": 0,
+    "Timeout": 10,
+    "WorkerType": "G.1X",
+    "NumberOfWorkers": 2,
+    "GlueVersion": "4.0"
+}

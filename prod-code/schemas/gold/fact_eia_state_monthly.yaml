@@ -1,0 +1,73 @@
+dataset_name: fact_eia_state_monthly
+schema_version: "1.1"
+grain: "One row per state_code per year_month per sector_id per fuel_type_id"
+natural_key:
+  - state_code
+  - year_month
+  - sector_id
+  - fuel_type_id
+description: >
+  Macro-level benchmark fact table containing official US Energy Information Administration (EIA)
+  v2 API monthly utility and commercial solar generation figures. Strictly decoupled from plant-level
+  15-minute telemetry intervals to eliminate join fanout and preserve dimensional integrity.
+fields:
+  - name: state_code
+    type: string
+    nullable: false
+    description: "Two-letter US State postal abbreviation (e.g. CA, HI, CO, AZ) or census division code"
+  - name: state_name
+    type: string
+    nullable: true
+    description: "Full state or division name (e.g. California, Hawaii, Pacific Contiguous)"
+  - name: year
+    type: integer
+    nullable: false
+    description: "Calendar year (e.g. 2024)"
+  - name: month
+    type: integer
+    nullable: false
+    description: "Calendar month (1 to 12)"
+  - name: year_month
+    type: string
+    nullable: false
+    description: "Year and month period identifier in YYYY-MM format (e.g. '2024-01')"
+  - name: sector_id
+    type: integer
+    nullable: false
+    description: "EIA sector classification identifier (e.g. 1=Electric Utility, 2=IPP Non-CHP, 99=All Sectors)"
+  - name: sector_name
+    type: string
+    nullable: true
+    description: "EIA sector description"
+  - name: fuel_type_id
+    type: string
+    nullable: false
+    description: "EIA fuel type identifier (e.g. 'SUN')"
+  - name: fuel_type_desc
+    type: string
+    nullable: true
+    description: "EIA fuel type description (e.g. 'solar')"
+  - name: generation_thousand_mwh
+    type: double
+    nullable: true
+    description: "Raw EIA monthly net solar generation in thousand megawatthours (source unit)"
+  - name: generation_mwh
+    type: double
+    nullable: true
+    description: "Standardized monthly net solar generation in Megawatt-hours (MWh = generation_thousand_mwh * 1000)"
+  - name: source_key
+    type: integer
+    nullable: false
+    description: "Foreign key referencing dim_source where source_name = 'eia'"
+  - name: source_system
+    type: string
+    nullable: false
+    description: "Source system identifier ('eia')"
+  - name: ingestion_run_id
+    type: string
+    nullable: true
+    description: "UUID of the ingestion pipeline execution run"
+  - name: record_hash
+    type: string
+    nullable: true
+    description: "Deterministic SHA-256 hash of the natural key components"

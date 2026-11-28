@@ -1,0 +1,37 @@
+{
+  "benchmark_run_id": "stage1_10gb_20261030_130137_23c11a",
+  "job_run_id": "jr_6ee04bbfd961e5bdd79eae8a10a928e97af3a32aff2d35bbfdbfa97deca5b5a8",
+  "final_state": "SUCCEEDED",
+  "runtime_minutes": 7.18,
+  "runtime_seconds": 431.0,
+  "actual_compute_cost": 0.2634,
+  "max_cost_cap": 0.5,
+  "budget_respected": true,
+  "objects_count": 6188,
+  "total_output_bytes": 924371145,
+  "baseline_pre": {
+    "dim_date": 4748,
+    "dim_site": 4,
+    "dim_equipment": 4,
+    "bridge_site_weather_location": 4,
+    "fact_generation_interval": 1904,
+    "fact_weather_hourly": 29743,
+    "fact_plant_daily": 21,
+    "fact_energy_loss": 21,
+    "fact_equipment_performance": 21,
+    "fact_eia_state_monthly": 1629
+  },
+  "baseline_post": {
+    "dim_date": 4748,
+    "dim_site": 4,
+    "dim_equipment": 4,
+    "bridge_site_weather_location": 4,
+    "fact_generation_interval": 1904,
+    "fact_weather_hourly": 29743,
+    "fact_plant_daily": 21,
+    "fact_energy_loss": 21,
+    "fact_equipment_performance": 21,
+    "fact_eia_state_monthly": 1629
+  },
+  "baseline_unmodified": true
+}

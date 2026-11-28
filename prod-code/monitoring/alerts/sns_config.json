@@ -1,0 +1,9 @@
+{
+  "TopicName": "solar-fleet-alerts",
+  "Subscriptions": [
+    {
+      "Protocol": "email",
+      "Endpoint": "admin@example.com"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+dataset_name: nasa_power_hourly
+schema_version: "1.0"
+grain: "Standardized hourly meteorology per grid coordinate"
+fields:
+  - name: location_id
+    type: string
+    nullable: false
+    description: "Grid coordinate identifier"
+  - name: latitude
+    type: double
+    nullable: false
+    description: "Centroid latitude"
+  - name: longitude
+    type: double
+    nullable: false
+    description: "Centroid longitude"
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+    description: "Hourly timestamp in UTC"
+  - name: allsky_sfc_sw_dwn_w_m2
+    type: double
+    nullable: true
+    description: "Downward shortwave solar irradiance in W/m^2"
+  - name: clrsky_sfc_sw_dwn_w_m2
+    type: double
+    nullable: true
+    description: "Clear sky downward irradiance in W/m^2"
+  - name: air_temp_c
+    type: double
+    nullable: true
+    description: "Air temperature at 2m in Celsius"
+  - name: wind_speed_m_s
+    type: double
+    nullable: true
+    description: "Wind speed at 10m in m/s"
+  - name: relative_humidity_pct
+    type: double
+    nullable: true
+    description: "Relative humidity at 2m in %"
+  - name: surface_pressure_hpa
+    type: double
+    nullable: true
+    description: "Surface pressure converted to hPa"
+  - name: precipitation_mm_hr
+    type: double
+    nullable: true
+    description: "Precipitation rate in mm/hr"
+  - name: data_quality_flag
+    type: string
+    nullable: true
+    description: "Quality classification: 'VALID' or 'MISSING_IRRADIANCE_SENTINEL'"
+  - name: source_system
+    type: string
+    nullable: false
+    description: "'nasa_power'"

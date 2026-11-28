@@ -1,0 +1,21 @@
+dataset_name: dim_date
+schema_version: "1.0"
+fields:
+  - name: date_key
+    type: integer
+    nullable: false
+  - name: full_date
+    type: date
+    nullable: false
+  - name: year
+    type: integer
+    nullable: false
+  - name: month
+    type: integer
+    nullable: false
+  - name: day
+    type: integer
+    nullable: false
+  - name: is_weekend
+    type: boolean
+    nullable: false

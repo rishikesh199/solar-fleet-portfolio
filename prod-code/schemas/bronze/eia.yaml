@@ -1,0 +1,57 @@
+source_name: eia
+dataset_name: electricity_data
+schema_version: "1.0"
+grain: "One row per state per utility sector per fuel type per month"
+fields:
+  - name: period
+    type: string
+    nullable: false
+    description: "Observation period (YYYY-MM)"
+  - name: location
+    type: string
+    nullable: false
+    description: "2-character state abbreviation (e.g. CA) or US"
+  - name: stateDescription
+    type: string
+    nullable: true
+    description: "Full state name"
+  - name: sectorid
+    type: integer
+    nullable: true
+    description: "Sector code (e.g. 1)"
+  - name: sectorDescription
+    type: string
+    nullable: true
+    description: "Sector name (e.g. Electric Utility)"
+  - name: fueltypeid
+    type: string
+    nullable: false
+    description: "Fuel type ID ('SUN')"
+  - name: type_name
+    type: string
+    nullable: true
+    description: "Generation type description"
+  - name: generation
+    type: double
+    nullable: true
+    description: "Net generation reported"
+  - name: generation_units
+    type: string
+    nullable: true
+    description: "Unit descriptor (e.g. thousand megawatthours)"
+  - name: _ingest_timestamp
+    type: timestamp
+    nullable: false
+    description: "Ingestion timestamp (UTC)"
+  - name: _ingestion_run_id
+    type: string
+    nullable: false
+    description: "UUID of ingestion run"
+  - name: _source_system
+    type: string
+    nullable: false
+    description: "Constant 'eia'"
+  - name: _record_hash
+    type: string
+    nullable: false
+    description: "Deterministic SHA-256 record hash"

@@ -1,0 +1,40 @@
+dataset_name: fact_energy_loss
+schema_version: "1.0"
+grain: "One row per site per date"
+fields:
+  - name: site_key
+    type: integer
+    nullable: false
+    description: "Surrogate site key"
+  - name: date_key
+    type: integer
+    nullable: false
+    description: "Date key (YYYYMMDD)"
+  - name: modeled_expected_energy_kwh
+    type: double
+    nullable: false
+    description: "Modeled expected energy based on irradiance, capacity, and system derate factor (0.85)"
+  - name: expected_generation_kwh
+    type: double
+    nullable: false
+    description: "Expected energy based on irradiance and capacity (modeled)"
+  - name: actual_generation_kwh
+    type: double
+    nullable: false
+    description: "Actual measured generation in kWh"
+  - name: energy_loss_kwh
+    type: double
+    nullable: false
+    description: "Non-negative lost energy in kWh"
+  - name: loss_percentage
+    type: double
+    nullable: true
+    description: "Loss percentage relative to expected"
+  - name: loss_classification
+    type: string
+    nullable: false
+    description: "Category of loss with 'Suspected:' prefix"
+  - name: calculation_version
+    type: string
+    nullable: false
+    description: "Version of loss calculation algorithm"

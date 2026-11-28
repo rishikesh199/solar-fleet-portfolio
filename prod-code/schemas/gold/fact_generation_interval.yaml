@@ -1,0 +1,52 @@
+dataset_name: fact_generation_interval
+schema_version: "1.0"
+grain: "Interval generation by site and equipment"
+fields:
+  - name: site_key
+    type: integer
+    nullable: false
+    description: "Surrogate site key"
+  - name: system_key
+    type: integer
+    nullable: false
+    description: "Surrogate system key"
+  - name: equipment_key
+    type: integer
+    nullable: true
+    description: "Surrogate equipment key"
+  - name: date_key
+    type: integer
+    nullable: false
+    description: "Date key (YYYYMMDD)"
+  - name: event_timestamp_utc
+    type: timestamp
+    nullable: false
+    description: "Measurement timestamp in UTC"
+  - name: ac_power_kw
+    type: double
+    nullable: true
+    description: "AC power in kW"
+  - name: dc_power_kw
+    type: double
+    nullable: true
+    description: "DC power in kW"
+  - name: energy_kwh
+    type: double
+    nullable: true
+    description: "Interval energy in kWh"
+  - name: poa_irradiance
+    type: double
+    nullable: true
+    description: "Plane-of-Array irradiance in W/m^2"
+  - name: ambient_temp
+    type: double
+    nullable: true
+    description: "Ambient temperature in Celsius"
+  - name: module_temp
+    type: double
+    nullable: true
+    description: "Module temperature in Celsius"
+  - name: inverter_efficiency
+    type: double
+    nullable: true
+    description: "Inverter efficiency ratio"

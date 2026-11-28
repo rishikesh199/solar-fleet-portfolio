@@ -1,0 +1,9 @@
+dataset_name: dim_source
+schema_version: "1.0"
+fields:
+  - name: source_key
+    type: integer
+    nullable: false
+  - name: source_name
+    type: string
+    nullable: false

@@ -1,0 +1,17 @@
+# Reviewed Remote S3 Backend Configuration (enable during approved state migration)
+# Copy into versions.tf terraform {} block and initialize via:
+#   terraform init -backend-config=backend.hcl.example -migrate-state
+#
+# Note: Works with Terraform >= 1.5.0 (including 1.9.8) via DynamoDB state locking.
+# If upgrading Terraform >= 1.10.0, `use_lockfile = true` can optionally supplement/replace dynamodb_table.
+
+# terraform {
+#   backend "s3" {}
+# }
+
+bucket         = "solar-fleet-tfstate-458563125213"
+key            = "prod/terraform.tfstate"
+region         = "us-east-1"
+encrypt        = true
+kms_key_id     = "alias/solar-fleet-tfstate"
+dynamodb_table = "solar-fleet-terraform-locks"

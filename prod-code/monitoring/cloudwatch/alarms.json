@@ -1,0 +1,37 @@
+{
+  "Alarms": [
+    {
+      "AlarmName": "lambda_errors_high",
+      "MetricName": "Errors",
+      "Namespace": "AWS/Lambda",
+      "Threshold": 3,
+      "EvaluationPeriods": 1,
+      "Period": 300
+    },
+    {
+      "AlarmName": "glue_job_failure",
+      "MetricName": "FailedJobs",
+      "Namespace": "AWS/Glue",
+      "Threshold": 1,
+      "EvaluationPeriods": 1,
+      "Period": 300
+    },
+    {
+      "AlarmName": "step_function_failure",
+      "MetricName": "ExecutionsFailed",
+      "Namespace": "AWS/States",
+      "Threshold": 1,
+      "EvaluationPeriods": 1,
+      "Period": 300
+    },
+    {
+      "AlarmName": "dq_pass_rate_low",
+      "MetricName": "DQPassRate",
+      "Namespace": "Custom/DQ",
+      "Threshold": 90,
+      "ComparisonOperator": "LessThanThreshold",
+      "EvaluationPeriods": 1,
+      "Period": 300
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Automated Headless Test Runner
+  # Runs the full unit and contract test suite inside AWS Glue 4.0 environment
+  # Usage: docker compose run --rm test-runner
+  # ----------------------------------------------------------------------------
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.glue
+    image: solar-fleet-glue4-dev:latest
+    container_name: solar-fleet-glue4-test-runner
+    environment:
+      - ENVIRONMENT=dev
+      - AWS_DEFAULT_REGION=us-east-1
+      - DATA_LAKE_BUCKET=solar-fleet-data-dev-test
+    volumes:
+      - ./glue:/home/glue_user/workspace/glue:ro
+      - ./ingestion:/home/glue_user/workspace/ingestion:ro
+      - ./schemas:/home/glue_user/workspace/schemas:ro
+      - ./tests:/home/glue_user/workspace/tests:ro
+      - ./pytest.ini:/home/glue_user/workspace/pytest.ini:ro
+    command: ["pytest", "tests/unit", "-v", "--tb=short"]
+
+  # ----------------------------------------------------------------------------
+  # 2. Interactive Development Shell
+  # Provides an interactive bash session with PySpark pre-configured
+  # Usage: docker compose run --rm dev-shell
+  # ----------------------------------------------------------------------------
+  dev-shell:
+    build:
+      context: .
+      dockerfile: Dockerfile.glue
+    image: solar-fleet-glue4-dev:latest
+    container_name: solar-fleet-glue4-dev-shell
+    environment:
+      - ENVIRONMENT=dev
+      - AWS_DEFAULT_REGION=us-east-1
+      - DATA_LAKE_BUCKET=solar-fleet-data-dev-test
+    volumes:
+      - ./glue:/home/glue_user/workspace/glue
+      - ./ingestion:/home/glue_user/workspace/ingestion
+      - ./schemas:/home/glue_user/workspace/schemas
+      - ./tests:/home/glue_user/workspace/tests
+      - ./scripts:/home/glue_user/workspace/scripts
+    ports:
+      - "127.0.0.1:4040:4040"
+    command: ["/bin/bash"]
+    stdin_open: true
+    tty: true
+
+  # ----------------------------------------------------------------------------
+  # 3. Interactive JupyterLab Workspace (Optional)
+  # Launch interactive web notebook bound to localhost only
+  # Usage: docker compose up jupyter
+  # ----------------------------------------------------------------------------
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile.glue
+    image: solar-fleet-glue4-dev:latest
+    container_name: solar-fleet-glue4-jupyter
+    environment:
+      - ENVIRONMENT=dev
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - ./glue:/home/glue_user/workspace/glue
+      - ./ingestion:/home/glue_user/workspace/ingestion
+      - ./schemas:/home/glue_user/workspace/schemas
+      - ./tests:/home/glue_user/workspace/tests
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:4040:4040"
+    command: ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser"]
