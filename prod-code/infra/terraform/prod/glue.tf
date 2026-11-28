@@ -31,7 +31,7 @@ resource "aws_glue_catalog_database" "dbs" {
   description = "Production Glue Catalog Database for ${each.key}"
 }
 
-resource "aws_glue_security_configuration" "prod_sec_config" {
+resource "aws_glue_security_configuration" "prod_glue" {
   name = "${var.project_name}-glue-sec-config-${var.environment}"
 
   encryption_configuration {
@@ -59,7 +59,7 @@ resource "aws_glue_job" "jobs" {
   number_of_workers      = 2
   timeout                = 60
   max_retries            = 1
-  security_configuration = aws_glue_security_configuration.prod_sec_config.name
+  security_configuration = aws_glue_security_configuration.prod_glue.name
 
   execution_property {
     max_concurrent_runs = 5

@@ -137,7 +137,7 @@ jobs:
 
       - name: Build Glue container image
         run: |
-          docker build -f prod-code/Dockerfile.glue -t solar-fleet-glue:ci prod-code
+          docker build -f Dockerfile.glue -t solar-fleet-glue:ci .
 
       - name: Execute Python compile & unit tests inside container
         run: |
@@ -212,6 +212,13 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: |
           terraform init -backend=false
+
+      - name: Ensure placeholder Lambda zip for Terraform validate
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ ! -f prod-code/infra/terraform/modules/lambda/lambda_bundle.zip ]; then
+            python3 -m zipfile -c prod-code/infra/terraform/modules/lambda/lambda_bundle.zip prod-code/pytest.ini
+          fi
 
       - name: Terraform Validate
         working-directory: ${{ matrix.dir }}
