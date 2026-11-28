@@ -38,13 +38,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy IaC Security Scanner (Blocking CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@0.29.0
-        with:
-          scan-type: 'config'
-          scan-ref: 'prod-code/infra/terraform'
-          format: 'table'
-          exit-code: '1'
-          severity: 'CRITICAL,HIGH'
+        working-directory: ${{ github.workspace }}
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy config --exit-code 1 --severity CRITICAL,HIGH prod-code/infra/terraform
 
   # ----------------------------------------------------------------------------
   # 2. Python Build, Lambda Packaging & Test Suite
@@ -148,14 +145,9 @@ jobs:
           docker run --rm solar-fleet-glue:ci pytest tests/unit --ignore=tests/unit/test_lambda_packaging.py -v --tb=short
 
       - name: Trivy container image vulnerability scan
-        uses: aquasecurity/trivy-action@0.29.0
-        with:
-          scan-type: 'image'
-          image-ref: 'solar-fleet-glue:ci'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          severity: 'CRITICAL,HIGH'
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH solar-fleet-glue:ci
 
   # ----------------------------------------------------------------------------
   # 3b. Python SAST (Bandit) & Dependency SCA (pip-audit)

@@ -13,10 +13,30 @@ resource "aws_glue_catalog_database" "dbs" {
   name     = "${each.key}_${lower(var.environment)}"
 }
 
+resource "aws_glue_security_configuration" "glue_sec_config" {
+  name = "${var.project_name}-glue-sec-${var.environment}"
+
+  encryption_configuration {
+    cloudwatch_encryption {
+      cloudwatch_encryption_mode = "SSE-KMS"
+      kms_key_arn                = var.kms_key_arn
+    }
+    job_bookmarks_encryption {
+      job_bookmarks_encryption_mode = "CSE-KMS"
+      kms_key_arn                   = var.kms_key_arn
+    }
+    s3_encryption {
+      s3_encryption_mode = "SSE-KMS"
+      kms_key_arn        = var.kms_key_arn
+    }
+  }
+}
+
 resource "aws_glue_job" "jobs" {
   for_each               = var.enable_glue_jobs ? toset(local.jobs) : toset([])
   name                   = "${var.project_name}-${each.key}-${var.environment}"
   role_arn               = var.glue_role_arn
+  security_configuration = aws_glue_security_configuration.glue_sec_config.name
   glue_version           = "4.0"
   worker_type            = "G.1X"
   number_of_workers      = 2
@@ -26,7 +46,6 @@ resource "aws_glue_job" "jobs" {
   execution_property {
     max_concurrent_runs = 5
   }
-
 
   command {
     script_location = "s3://${var.bucket_name}/scripts/glue/${each.key}.py"
