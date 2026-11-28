@@ -216,6 +216,10 @@ jobs:
       - name: Ensure placeholder Lambda zip for Terraform validate
         working-directory: ${{ github.workspace }}
         run: |
+          mkdir -p prod-code/dist
+          if [ ! -f prod-code/dist/lambda_bundle.zip ]; then
+            python3 -m zipfile -c prod-code/dist/lambda_bundle.zip prod-code/pytest.ini
+          fi
           if [ ! -f prod-code/infra/terraform/modules/lambda/lambda_bundle.zip ]; then
             python3 -m zipfile -c prod-code/infra/terraform/modules/lambda/lambda_bundle.zip prod-code/pytest.ini
           fi
