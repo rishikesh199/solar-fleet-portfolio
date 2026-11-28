@@ -4,8 +4,29 @@
 [![Terraform](https://img.shields.io/badge/terraform-%235835CC.svg?style=for-the-badge&logo=terraform&logoColor=white)](https://www.terraform.io/)
 [![Apache Spark](https://img.shields.io/badge/apache%20spark-%23E25A1C.svg?style=for-the-badge&logo=apachespark&logoColor=white)](https://spark.apache.org/)
 [![Delta Lake](https://img.shields.io/badge/delta%20lake-%2300BCD4.svg?style=for-the-badge&logo=databricks&logoColor=white)](https://delta.io/)
-[![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-219%20passed-brightgreen?style=for-the-badge)](tests/)
+[![Python](https://img.shields.io/badge/python%203.11-3670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/docker-2496ED.svg?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![GitHub Actions](https://img.shields.io/badge/github%20actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/features/actions)
+[![Tests](https://img.shields.io/badge/tests-219%20passed-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](prod-code/tests/)
+[![CI Gates](https://img.shields.io/badge/CI%20Gates-8%2F8%20passed-success?style=for-the-badge&logo=github&logoColor=white)](.github/workflows/ci.yml)
+
+[![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31.svg?style=for-the-badge&logo=amazons3&logoColor=white)](https://aws.amazon.com/s3/)
+[![AWS Glue 4.0](https://img.shields.io/badge/AWS%20Glue%204.0-8C4FFF.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/glue/)
+[![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900.svg?style=for-the-badge&logo=awslambda&logoColor=white)](https://aws.amazon.com/lambda/)
+[![Step Functions](https://img.shields.io/badge/Step%20Functions-E7157B.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/step-functions/)
+[![EventBridge](https://img.shields.io/badge/EventBridge-FF4F8B.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/eventbridge/)
+[![DynamoDB](https://img.shields.io/badge/DynamoDB-4053D6.svg?style=for-the-badge&logo=amazondynamodb&logoColor=white)](https://aws.amazon.com/dynamodb/)
+[![Redshift Serverless](https://img.shields.io/badge/Redshift%20Serverless-8C4FFF.svg?style=for-the-badge&logo=amazonredshift&logoColor=white)](https://aws.amazon.com/redshift/)
+[![Amazon Athena](https://img.shields.io/badge/Amazon%20Athena-232F3E.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/athena/)
+
+[![AWS KMS](https://img.shields.io/badge/AWS%20KMS-DD344C.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/kms/)
+[![Lake Formation](https://img.shields.io/badge/Lake%20Formation-3F8624.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/lake-formation/)
+[![CloudWatch](https://img.shields.io/badge/CloudWatch-FF4F8B.svg?style=for-the-badge&logo=amazoncloudwatch&logoColor=white)](https://aws.amazon.com/cloudwatch/)
+[![Amazon SNS](https://img.shields.io/badge/Amazon%20SNS-D93F87.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/sns/)
+[![AWS CodeBuild](https://img.shields.io/badge/CodeBuild-2E73B8.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/codebuild/)
+[![Trivy](https://img.shields.io/badge/Trivy-1904DA.svg?style=for-the-badge&logo=aquasecurity&logoColor=white)](https://trivy.dev/)
+[![Gitleaks](https://img.shields.io/badge/Gitleaks-0F172A.svg?style=for-the-badge&logo=git&logoColor=white)](https://gitleaks.io/)
+[![Power BI](https://img.shields.io/badge/Power%20BI-F2C811.svg?style=for-the-badge&logo=powerbi&logoColor=black)](https://powerbi.microsoft.com/)
 
 > **Multi-Source Solar Performance & Loss Analytics Platform**  
 > A production-grade, enterprise lakehouse data platform engineering implementation for utility-scale solar fleet operations using real public energy datasets, public REST APIs, AWS serverless infrastructure, and Delta Lake.
