@@ -12,9 +12,14 @@
 
 ---
 
-## 1. Architecture Overview
+## 1. End-to-End Platform Architecture & Live CI/CD Verification
 
 > **Portfolio & Evidence Showcase:** Explore the full storytelling walkthrough in [Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md](Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md) or download the HD PDF deck at [Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf](Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf).
+
+### Low-Level End-to-End Platform Architecture & Execution Flow (100% Source-Grounded)
+From Terraform IaC & GitHub Actions CI/CD (showing exact post-CD S3 `scripts/glue/` & Lambda targets, plus EventBridge Auto Trigger vs Step Functions Manual Trigger) through Lambda Ingestion, Glue 4.0 Medallion Delta Lakehouse, DQ Quarantine, Redshift Serverless, and Power BI:
+
+![Low-Level End-to-End Platform Architecture](Linkdin/low_level_e2e_architecture.png)
 
 ### Live GitHub Actions CI/CD Verification (8/8 CI Gates & Production CD)
 Every push to `main` passes **8/8 automated CI gates** (Gitleaks secret scan, Trivy IaC scan, Python build & Pytest, Glue 4.0 Docker container tests, Bandit SAST + `pip-audit`, and 4 Terraform matrix validations), followed by **Continuous Deployment (`cd.yml`)** staging Glue scripts to KMS-encrypted S3 (`s3://solar-fleet-data-prod-213d3bb7/scripts/glue/`), updating all 5 AWS Lambda functions, and running `solar-fleet-config-validator-prod` preflight checks:

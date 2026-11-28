@@ -5,6 +5,22 @@
 
 ---
 
+## Start Here — Low-Level End-to-End Architecture & Live CI/CD Proof
+
+### 0.1 Low-Level End-to-End Platform Architecture & Execution Flow (100% Source-Grounded)
+Complete source-grounded flow from **Terraform IaC** and **GitHub Actions CI/CD** (showing where `cd.yml` updates 14 Glue scripts + `glue_package.zip` in `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` and 5 Lambdas, plus **EventBridge Auto Trigger** vs **Step Functions Manual Trigger**) through **Bronze → Silver → DQ → Gold → Redshift & Power BI**:
+
+![Low-Level End-to-End Platform Architecture](./low_level_e2e_architecture.png)
+
+### 0.2 GitHub Actions CI (`ci.yml` — 8/8 Gates Passed) & CD (`cd.yml` — S3 + Lambda Rollout)
+Every commit to `main` passes **8/8 automated CI checks** (Gitleaks secret scan, Trivy IaC scan, Python packaging & Pytest, Glue 4.0 Docker container test gate, Bandit SAST + `pip-audit`, and 4 Terraform validations). When **CD (`cd.yml`)** runs, it verifies CI passed on that exact commit SHA, updates `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` and all 5 Lambdas, and runs `api_preflight` (`ALL_PASSED`). **CD does not auto-start Glue jobs**; run them automatically via EventBridge (`cron(0 6 * * ? *)`, `execution_mode = "standard"`) or manually in Step Functions (`solar-fleet-pipeline-prod`, `execution_mode = "incremental"`).
+
+![GitHub Actions CI 8 of 8 Passed](./cicd_ci_8_of_8_passed.jpg)
+
+![GitHub Actions CD Deploy Succeeded](./cicd_cd_deploy_succeeded.png)
+
+---
+
 ## Executive Summary & Business Problem
 
 ### The Business Challenge
@@ -21,20 +37,6 @@ I designed and built an **automated, idempotent, serverless AWS Medallion Lakeho
 4. Proved scalability at **1.026 TB (8.2 Billion rows)** in a live AWS Glue 4.0 benchmark (**32,503 Spark tasks, 0 failures**).
 
 > **Privacy Notice:** All AWS Console screenshots included in this portfolio have been audited and sanitized (`Linkdin/` directory) to redact AWS Account IDs and personal console usernames while keeping original files in `Images/` unchanged.
-
----
-
-## Live CI/CD Proof & Post-Deployment Execution Flow
-
-### 0.1 GitHub Actions CI (`ci.yml` — 8/8 Gates Passed) & CD (`cd.yml` — S3 + Lambda Rollout)
-Every commit to `main` passes **8/8 automated CI checks** (Gitleaks secret scan, Trivy IaC scan, Python packaging & Pytest, Glue 4.0 Docker container test gate, Bandit SAST + `pip-audit`, and 4 Terraform validations). When **CD (`cd.yml`)** is triggered, it verifies CI passed on that exact commit SHA and deploys:
-- **Glue PySpark Scripts & Package** $\rightarrow$ `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` (14 scripts + `glue_package.zip` with KMS encryption `alias/solar-fleet-key-prod`).
-- **5 AWS Lambda Functions** (`python3.11`) $\rightarrow$ `solar-fleet-eia-ingestion-prod`, `solar-fleet-nasa-power-ingestion-prod`, `solar-fleet-pvdaq-ingestion-prod`, `solar-fleet-nsrdb-ingestion-prod`, and `solar-fleet-config-validator-prod`.
-- **Post-Deploy Preflight** $\rightarrow$ Runs `solar-fleet-config-validator-prod` (`api_preflight` $\rightarrow$ `ALL_PASSED`). **CD does not auto-start Glue jobs**; execution is triggered either **automatically** by EventBridge Scheduler (`cron(0 6 * * ? *)` Asia/Kolkata with `{"execution_mode": "standard"}`) or **manually** in AWS Step Functions (`solar-fleet-pipeline-prod` with `{"execution_mode": "incremental"}` to resume from DynamoDB watermarks + 14-day Gold lookback).
-
-![GitHub Actions CI 8 of 8 Passed](./cicd_ci_8_of_8_passed.jpg)
-
-![GitHub Actions CD Deploy Succeeded](./cicd_cd_deploy_succeeded.png)
 
 ---
 
@@ -59,12 +61,18 @@ Logical separation across External Data Sources, Serverless Ingestion, S3 Medall
 
 ![Enterprise Architecture Overview](./02_enterprise_architecture_overview.jpg)
 
+![AWS Platform Reference Architecture](./aws_platform_architecture.jpg)
+
 ---
 
 ### 1.4 Live AWS Step Functions End-to-End DAG
 Real AWS Step Functions state machine (`solar-fleet-pipeline-prod`) orchestrating 23+ transitions: `ValidateConfig` $\rightarrow$ Parallel `APIIngestion` $\rightarrow$ Parallel `BronzeProcessing` $\rightarrow$ `SilverStandardize` $\rightarrow$ `SilverDeduplicate` $\rightarrow$ `SilverEnrich` $\rightarrow$ `RunMultiSourceDataQuality` $\rightarrow$ `RunDataQuality` $\rightarrow$ `GoldDimensions` $\rightarrow$ `GoldGeneration` $\rightarrow$ Parallel `GoldDependentFacts` (`GoldEnergyLoss` + `GoldDailyMetrics`) $\rightarrow$ `RedshiftLoad` $\rightarrow$ `PostValidation` $\rightarrow$ `NotifySuccess` (with automatic `ClassifyDQFailure` routing to SNS alerts).
 
 ![Step Functions End-to-End DAG](./03_step_functions_e2e_dag.png)
+
+![Production Step Functions All-Green Graph](./sfn_execution_graph.png)
+
+![Step Functions 3-Run Recovery Progression](./SS-02_step_functions_3runs_recovery_progression.png)
 
 ---
 
@@ -81,6 +89,8 @@ Granular orchestration graph highlighting parallel Bronze ingestion, multi-sourc
 **Source Evidence:** `MAN-P1-08` | Platform roles (`lambda-execution`, `glue-execution`, `stepfunctions`, `redshift`, `codebuild`, `lakeformation-admin`) enforce strict service-scoped trust policies (`sts:AssumeRole` limited to `glue.amazonaws.com`) and resource-scoped permissions alongside customer-managed AWS KMS encryption (`alias/solar-fleet-key-prod`). *(Account ID redacted)*
 
 ![IAM Glue Execution Role](./MAN-P1-08_iam_execution_roles.png)
+
+![IAM Least Privilege and KMS CMK Policies](./P1_09_iam_kms_policies.png)
 
 ---
 
@@ -121,6 +131,8 @@ Granular orchestration graph highlighting parallel Bronze ingestion, multi-sourc
 
 ![Glue 4.0 Jobs Inventory](./MAN-P1-03_glue_jobs_list.png)
 
+![All 34 Glue Jobs Inventory Across Environments](./SS-17_glue_jobs_inventory_34.png)
+
 ---
 
 ### 4.2 AWS Glue Data Catalog Schemas
@@ -136,6 +148,8 @@ Granular orchestration graph highlighting parallel Bronze ingestion, multi-sourc
 **Result:** Succeeded in **124 seconds**, writing 1,798 validated daily loss classifications cleanly.
 
 ![Glue Job 10 Delta MERGE Fix](./MAN-P2-01_glue10_job_run_success.png)
+
+![CloudWatch Stack Trace of Spark 3.3 replaceWhere ClassCastException](./SS-15_cloudwatch_glue10_classcastexception_trace.png)
 
 #### Exact Code Diff (`replaceWhere` $\rightarrow$ `DeltaTable.merge()`)
 Visual diff showing how dynamic-partition `replaceWhere` was replaced with atomic `DeltaTable.merge()` in `10_gold_energy_loss.py` so Spark 3.3 Catalyst no longer hits `ClassCastException`.
@@ -190,6 +204,17 @@ To prove enterprise scalability beyond small dev samples, I executed **Stage 3: 
 
 ![Spark UI 56GB Disk Spill](./SS-06_spark_ui_stage2_56gb_disk_spill.png)
 
+### 5.4 Multi-Stage Scale Progression (10 GB → 100 GB → 1.026 TB Delta Commits)
+Visual proof across Stage 1 (`10 GB` small-file compaction), Stage 2 (`100 GB` Bronze/Silver Delta validation), Stage 3 (`1.026 TB` / `2,850` raw CSVs), and `_delta_log` ACID transaction manifests:
+
+![10GB Stage 1 Small Files](./SS-10_s3_10gb_stage1_small_files.png)
+
+![100GB Stage 2 Input and Silver](./SS-12_s3_100gb_stage2_input_and_silver.png)
+
+![1TB Stage 3 Input 2850 CSVs](./SS-13_s3_1tb_stage3_input_2850_csvs.png)
+
+![1TB Manifest and Delta Log](./SS-14_s3_1tb_manifest_and_delta_log.png)
+
 ---
 
 ## Chapter 6 — Cloud Data Warehouse, Star Schema & SQL Serving
@@ -239,6 +264,8 @@ To prove enterprise scalability beyond small dev samples, I executed **Stage 3: 
 **Source Evidence:** `EVID-P1-10` | 8 active CloudWatch Metric Alarms guarding Step Functions failures (`ExecutionsFailed > 0`), Lambda errors (`Errors > 3`), and API Lambda throttling (`Throttles > 0`), wired to Amazon SNS email alerts and backed by a strict **$50.00 AWS Budgets cap**.
 
 ![CloudWatch Alarms](./MAN-P1-09_cloudwatch_alarms.png)
+
+![CloudWatch Monitoring and AWS Budgets](./P1_10_cloudwatch_budgets.png)
 
 ---
 
