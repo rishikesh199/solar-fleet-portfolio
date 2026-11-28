@@ -339,7 +339,27 @@ To validate distributed PySpark & Delta Lake performance at enterprise scale, `s
 
 ---
 
-## 10. Cost Controls & Operational Safety
+## 10. Data Contracts & Schema Governance (`docs/data-contracts/`)
+
+All upstream ingestion streams and downstream Gold business KPIs are governed by versioned **Data Contracts (v1.2.0)** stored in [`docs/data-contracts/`](docs/data-contracts/):
+
+| Contract ID | Dataset / Scope | Grain & Natural Business Key | Target Tables & Views | SLA / Key Invariant | Document |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`CTR-SRC-PVDAQ-001`** | **NREL PVDAQ** (`pv_performance`) | 5–15 min per equipment (`site_id + system_id + equipment_id + event_timestamp_utc`) | `silver/pv_measurements`, `fact_generation_interval`, `fact_plant_daily` | 0% key nulls; duplicates $\rightarrow$ `quarantine/duplicates/`; Site 2105 missing DC/POA must stay `NULL` | [`pvdaq_contract_v1.md`](docs/data-contracts/pvdaq_contract_v1.md) |
+| **`CTR-SRC-NSRDB-001`** | **NREL NSRDB** (`solar_weather`) | Hourly per location (`weather_location_key + date_key + event_timestamp_utc + source_system`) | `silver/weather`, `fact_weather_hourly` | Mandatory `leap_day=true` & `utc=true`; 5-year completeness invariant = **175,296 rows** ($4 \times 43,824$) | [`nsrdb_contract_v1.md`](docs/data-contracts/nsrdb_contract_v1.md) |
+| **`CTR-SRC-NASA-001`** | **NASA POWER** (`meteorology`) | Hourly per coordinate (`weather_location_key + date_key + event_timestamp_utc + source_system`) | `silver/weather`, `fact_weather_hourly` (176,064 rows) | 7-day lookback; 120h SLA; preserves **768** physical duplicate location-hours without mutation | [`nasa_power_contract_v1.md`](docs/data-contracts/nasa_power_contract_v1.md) |
+| **`CTR-SRC-EIA-001`** | **US EIA v2** (`electricity_data`) | Monthly per US State (`state + year_month_key + sector_id + fuel_type`) | `silver/eia_generation`, `fact_eia_state_monthly`, `fact_utility_rates_monthly` | 90-day lookback (`offset`/`length=5000`); 60-day reporting lag; 2,160h SLA | [`eia_contract_v1.md`](docs/data-contracts/eia_contract_v1.md) |
+| **`CTR-BUS-GOLD-001`** | **Gold Business Metrics & Loss** | Daily site & interval KPIs (`solar_analytics` serving schema) | `fact_plant_daily`, `fact_energy_loss`, `v_fleet_daily_summary`, `v_energy_loss_analysis` | Canonical $E_{\text{actual}}$, Specific Yield ($0.0\text{–}8.5$ kWh/kWp), $CF$, $PR$ ($\eta_{\text{derate}}=0.85$), & 5-category loss rules | [`gold_business_metrics_contract_v1.md`](docs/data-contracts/gold_business_metrics_contract_v1.md) |
+
+### Key Contract Mandates Enforced in Code
+1. **Maui (Site 2105) Physical Sensor Non-Imputation (`CTR-SRC-PVDAQ-001`, `CTR-BUS-GOLD-001`):** Site 2105 lacks physical POA irradiance and DC array sensors; therefore `poa_irradiance`, `dc_power_kw`, `inverter_efficiency`, and equipment `performance_ratio` **must remain `NULL`** (never imputed from satellite GHI).
+2. **NSRDB Leap-Year & UTC Completeness (`CTR-SRC-NSRDB-001`):** Ingestion enforces `utc=true` and `leap_day=true` to guarantee Feb 29, 2020 coverage (`175,296` total 5-year rows across 4 sites).
+3. **NASA POWER Source Revision Preservation (`CTR-SRC-NASA-001`):** Preserves all `768` upstream parameter-revision rows in `fact_weather_hourly` (`176,064` rows) while operational views (`v_fact_weather_hourly_classified`) handle deduplicated presentation.
+4. **Gold Energy Loss Classification (`CTR-BUS-GOLD-001`):** Daily expected energy ($E_{\text{expected}} = H_{\text{poa}} \times P_{\text{dc\_nameplate\_kw}} \times 0.85$) and losses ($E_{\text{loss}} = \max(0, E_{\text{expected}} - E_{\text{actual}})$) are categorized into `Low Irradiance`, `Equipment Underperformance`, `Availability Gap`, `Data Gap`, and `Normal / Unknown`.
+
+---
+
+## 11. Cost Controls & Operational Safety
 
 1. **Serverless Footprint**: All ingestion (Lambda) and processing (Glue) jobs run on-demand with 0 always-on cluster idle cost.
 2. **Redshift Serverless Auto-Pause**: Automatically shuts down compute workgroups after 5 minutes of inactivity (`300 seconds`).
@@ -348,7 +368,7 @@ To validate distributed PySpark & Delta Lake performance at enterprise scale, `s
 
 ---
 
-## 11. License
+## 12. License
 
 Licensed under the Apache License, Version 2.0. See LICENSE for details.
 
