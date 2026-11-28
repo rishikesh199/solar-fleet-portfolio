@@ -43,7 +43,11 @@ def handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         watermark = control.get_watermark("nasa_power", "meteorology")
         yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y%m%d")
 
-        if run_date and len(str(run_date).replace("-", "")) == 8:
+        wm_date = str(watermark.get("watermark_date", "")).replace("-", "")[:8]
+        if execution_mode == "incremental" and not event.get("start_date") and len(wm_date) == 8 and not wm_date.startswith("1970"):
+            start_date = wm_date
+            end_date = str(run_date).replace("-", "")[:8] if run_date and len(str(run_date).replace("-", "")) >= 8 else yesterday
+        elif run_date and len(str(run_date).replace("-", "")) == 8:
             clean_date = str(run_date).replace("-", "")
             start_date = clean_date
             end_date = clean_date

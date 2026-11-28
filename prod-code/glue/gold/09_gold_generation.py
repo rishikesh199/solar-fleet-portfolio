@@ -91,7 +91,7 @@ def main():
         if arg in ("--lookback_days", "-lookback_days") and i + 1 < len(sys.argv):
             lookback_days = int(sys.argv[i + 1])
     if execution_mode == "incremental" and lookback_days == 0:
-        lookback_days = 3
+        lookback_days = 14
 
     sc = SparkContext()
     glueContext = GlueContext(sc)

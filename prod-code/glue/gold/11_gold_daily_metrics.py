@@ -69,7 +69,7 @@ def main():
     target_date_key = _get_opt("target_date_key", None)
     execution_mode = str(_get_opt("execution_mode", "standard")).strip().lower()
     lookback_opt = _get_opt("lookback_days", None)
-    lookback_days = int(lookback_opt) if lookback_opt is not None else (3 if execution_mode == "incremental" else 1)
+    lookback_days = int(lookback_opt) if lookback_opt is not None else (14 if execution_mode == "incremental" else 1)
 
     target_date_keys = None
     if lookback_days > 1 and args.get("run_date"):
