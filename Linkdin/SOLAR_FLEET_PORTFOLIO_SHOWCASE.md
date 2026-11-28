@@ -8,9 +8,13 @@
 ## Start Here — Low-Level End-to-End Architecture & Live CI/CD Proof
 
 ### 0.1 Low-Level End-to-End Platform Architecture & Execution Flow (100% Source-Grounded)
-Complete source-grounded flow from **Terraform IaC** and **GitHub Actions CI/CD** (showing where `cd.yml` updates 14 Glue scripts + `glue_package.zip` in `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` and 5 Lambdas, plus **EventBridge Auto Trigger** vs **Step Functions Manual Trigger**) through **Bronze → Silver → DQ → Gold → Redshift & Power BI**:
+Complete source-grounded flow split cleanly for readable HD inspection:
+1. **Part 1 — Terraform IaC, CI/CD Code Targets, Auto vs Manual Triggers & Ingestion** (showing where `cd.yml` updates 14 Glue scripts + `glue_package.zip` in `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` and 5 Lambdas, plus EventBridge `cron(0 6 * * ?)` vs Step Functions manual `incremental` trigger).
+2. **Part 2 — Glue 4.0 Medallion Lakehouse (Bronze -> Silver/DQ -> Gold -> Redshift & SNS Alerting)**.
 
-![Low-Level End-to-End Platform Architecture](./low_level_e2e_architecture.png)
+![Low-Level Architecture Part 1](./low_level_part1_cicd_triggers.png)
+
+![Low-Level Architecture Part 2](./low_level_part2_medallion_serving.png)
 
 ### 0.2 GitHub Actions CI (`ci.yml` — 8/8 Gates Passed) & CD (`cd.yml` — S3 + Lambda Rollout)
 Every commit to `main` passes **8/8 automated CI checks** (Gitleaks secret scan, Trivy IaC scan, Python packaging & Pytest, Glue 4.0 Docker container test gate, Bandit SAST + `pip-audit`, and 4 Terraform validations). When **CD (`cd.yml`)** runs, it verifies CI passed on that exact commit SHA, updates `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` and all 5 Lambdas, and runs `api_preflight` (`ALL_PASSED`). **CD does not auto-start Glue jobs**; run them automatically via EventBridge (`cron(0 6 * * ? *)`, `execution_mode = "standard"`) or manually in Step Functions (`solar-fleet-pipeline-prod`, `execution_mode = "incremental"`).
@@ -61,8 +65,6 @@ Logical separation across External Data Sources, Serverless Ingestion, S3 Medall
 
 ![Enterprise Architecture Overview](./02_enterprise_architecture_overview.jpg)
 
-![AWS Platform Reference Architecture](./aws_platform_architecture.jpg)
-
 ---
 
 ### 1.4 Live AWS Step Functions End-to-End DAG
@@ -70,16 +72,7 @@ Real AWS Step Functions state machine (`solar-fleet-pipeline-prod`) orchestratin
 
 ![Step Functions End-to-End DAG](./03_step_functions_e2e_dag.png)
 
-![Production Step Functions All-Green Graph](./sfn_execution_graph.png)
-
 ![Step Functions 3-Run Recovery Progression](./SS-02_step_functions_3runs_recovery_progression.png)
-
----
-
-### 1.5 Detailed Glue ETL & Failure Classification Topology
-Granular orchestration graph highlighting parallel Bronze ingestion, multi-source Silver quality checks, Gold fact/dimension dependencies, and classified SNS alerting (`DQTechnicalFailureAlert`, `QuarantineAlert`, `FailureAlert`).
-
-![Glue Flow Diagram](./Glue_flow-Diagram.png)
 
 ---
 
@@ -89,8 +82,6 @@ Granular orchestration graph highlighting parallel Bronze ingestion, multi-sourc
 **Source Evidence:** `MAN-P1-08` | Platform roles (`lambda-execution`, `glue-execution`, `stepfunctions`, `redshift`, `codebuild`, `lakeformation-admin`) enforce strict service-scoped trust policies (`sts:AssumeRole` limited to `glue.amazonaws.com`) and resource-scoped permissions alongside customer-managed AWS KMS encryption (`alias/solar-fleet-key-prod`). *(Account ID redacted)*
 
 ![IAM Glue Execution Role](./MAN-P1-08_iam_execution_roles.png)
-
-![IAM Least Privilege and KMS CMK Policies](./P1_09_iam_kms_policies.png)
 
 ---
 
@@ -264,8 +255,6 @@ Visual proof across Stage 1 (`10 GB` small-file compaction), Stage 2 (`100 GB` B
 **Source Evidence:** `EVID-P1-10` | 8 active CloudWatch Metric Alarms guarding Step Functions failures (`ExecutionsFailed > 0`), Lambda errors (`Errors > 3`), and API Lambda throttling (`Throttles > 0`), wired to Amazon SNS email alerts and backed by a strict **$50.00 AWS Budgets cap**.
 
 ![CloudWatch Alarms](./MAN-P1-09_cloudwatch_alarms.png)
-
-![CloudWatch Monitoring and AWS Budgets](./P1_10_cloudwatch_budgets.png)
 
 ---
 

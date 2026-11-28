@@ -19,7 +19,11 @@
 ### Low-Level End-to-End Platform Architecture & Execution Flow (100% Source-Grounded)
 From Terraform IaC & GitHub Actions CI/CD (showing exact post-CD S3 `scripts/glue/` & Lambda targets, plus EventBridge Auto Trigger vs Step Functions Manual Trigger) through Lambda Ingestion, Glue 4.0 Medallion Delta Lakehouse, DQ Quarantine, Redshift Serverless, and Power BI:
 
-![Low-Level End-to-End Platform Architecture](Linkdin/low_level_e2e_architecture.png)
+**Part 1 — Terraform IaC, CI/CD Code Deployment Targets, Auto vs Manual Triggers & Lambda Ingestion:**
+![Low-Level Architecture Part 1 - CI/CD and Triggers](Linkdin/low_level_part1_cicd_triggers.png)
+
+**Part 2 — Glue 4.0 Medallion Lakehouse (Bronze -> Silver/DQ -> Gold -> Redshift Serverless & SNS Alerting):**
+![Low-Level Architecture Part 2 - Medallion and Serving](Linkdin/low_level_part2_medallion_serving.png)
 
 ### Live GitHub Actions CI/CD Verification (8/8 CI Gates & Production CD)
 Every push to `main` passes **8/8 automated CI gates** (Gitleaks secret scan, Trivy IaC scan, Python build & Pytest, Glue 4.0 Docker container tests, Bandit SAST + `pip-audit`, and 4 Terraform matrix validations), followed by **Continuous Deployment (`cd.yml`)** staging Glue scripts to KMS-encrypted S3 (`s3://solar-fleet-data-prod-213d3bb7/scripts/glue/`), updating all 5 AWS Lambda functions, and running `solar-fleet-config-validator-prod` preflight checks:
