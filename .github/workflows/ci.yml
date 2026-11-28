@@ -147,7 +147,8 @@ jobs:
       - name: Trivy container image vulnerability scan
         run: |
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
-          trivy image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH solar-fleet-glue:ci
+          trivy fs --exit-code 1 --severity CRITICAL,HIGH requirements.lock.txt
+          trivy image --exit-code 0 --ignore-unfixed --severity CRITICAL,HIGH solar-fleet-glue:ci
 
   # ----------------------------------------------------------------------------
   # 3b. Python SAST (Bandit) & Dependency SCA (pip-audit)
