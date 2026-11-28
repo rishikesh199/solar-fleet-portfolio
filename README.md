@@ -359,7 +359,23 @@ All upstream ingestion streams and downstream Gold business KPIs are governed by
 
 ---
 
-## 11. Cost Controls & Operational Safety
+## 11. Enterprise Architecture, Lineage, Remediation & Scale Documentation (`docs/`)
+
+In addition to the Data Contracts above, the full engineering documentation suite (with all sensitive Account IDs, emails, and local paths redacted) is included under [`docs/`](docs/):
+
+| Document / Folder | Files | Purpose & Highlights |
+| :--- | :---: | :--- |
+| **[`ENTERPRISE_PROJECT_HANDOVER_AND_ARCHITECTURE_REFERENCE.md`](docs/ENTERPRISE_PROJECT_HANDOVER_AND_ARCHITECTURE_REFERENCE.md)** | 1 | Master Platform v1.2.0 Handover Manual — IEC 61724 solar analytics (PR, CUF, Specific Yield), Sequential Multi-Source DQ Firewall, Bi-Directional Reverse Lineage Bridge, and Multi-Tier Serving |
+| **[`business_problem.md`](docs/business_problem.md)** | 1 | Solar fleet business scenario, data silos, schema drift challenges, macro grid benchmarking goals, and target SLAs |
+| **[`docs/data-lineage/DATA_LINEAGE_AND_PROVENANCE_DESIGN.md`](docs/data-lineage/DATA_LINEAGE_AND_PROVENANCE_DESIGN.md)** | 1 | End-to-end column & record provenance (`_record_hash`, `_ingestion_run_id`, Gold-to-Raw reverse lineage bridge) |
+| **[`docs/infrastructure/`](docs/infrastructure/)** | 11 | Terraform IaC architecture, IAM least-privilege boundaries, KMS CMK encryption, and Lake Formation governance |
+| **[`docs/production_readiness/`](docs/production_readiness/)** | 27 | Go-live acceptance criteria, runtime validation reports, and Stage 1/2/3 readiness evidence |
+| **[`docs/remediation/`](docs/remediation/)** | 15 | Forensic remediation reports covering NASA POWER, PVDAQ contracts, EIA v2, equipment efficiency, weather correlation, and Lake Formation hardening |
+| **[`docs/scale_validation/`](docs/scale_validation/)** | 10 | 10 GB, 100 GB, 1.026 TB (8.2B rows) benchmark findings and 5-Year Real Data execution reports |
+
+---
+
+## 12. Cost Controls & Operational Safety
 
 1. **Serverless Footprint**: All ingestion (Lambda) and processing (Glue) jobs run on-demand with 0 always-on cluster idle cost.
 2. **Redshift Serverless Auto-Pause**: Automatically shuts down compute workgroups after 5 minutes of inactivity (`300 seconds`).
@@ -368,7 +384,7 @@ All upstream ingestion streams and downstream Gold business KPIs are governed by
 
 ---
 
-## 12. License
+## 13. License
 
 Licensed under the Apache License, Version 2.0. See LICENSE for details.
 
