@@ -14,7 +14,14 @@
 
 ## 1. Architecture Overview
 
-> **Portfolio & Evidence Showcase:** Explore the full storytelling walkthrough in [Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md](Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md) or download the HD 17-slide PDF deck at [Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf](Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf).
+> **Portfolio & Evidence Showcase:** Explore the full storytelling walkthrough in [Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md](Linkdin/SOLAR_FLEET_PORTFOLIO_SHOWCASE.md) or download the HD PDF deck at [Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf](Linkdin/Solar_Fleet_Enterprise_Lakehouse_Portfolio.pdf).
+
+### Live GitHub Actions CI/CD Verification (8/8 CI Gates & Production CD)
+Every push to `main` passes **8/8 automated CI gates** (Gitleaks secret scan, Trivy IaC scan, Python build & Pytest, Glue 4.0 Docker container tests, Bandit SAST + `pip-audit`, and 4 Terraform matrix validations), followed by **Continuous Deployment (`cd.yml`)** staging Glue scripts to KMS-encrypted S3 (`s3://solar-fleet-data-prod-213d3bb7/scripts/glue/`), updating all 5 AWS Lambda functions, and running `solar-fleet-config-validator-prod` preflight checks:
+
+| Continuous Integration (`ci.yml` — 8/8 Jobs Passed) | Continuous Deployment (`cd.yml` — S3 + Lambda Rollout) |
+| :---: | :---: |
+| ![GitHub Actions CI 8 of 8 Passed](Linkdin/cicd_ci_8_of_8_passed.jpg) | ![GitHub Actions CD Deploy Succeeded](Linkdin/cicd_cd_deploy_succeeded.png) |
 
 ### Step-by-Step Platform Execution Flow (DevSecOps to BI)
 ![Clean Step-by-Step End-to-End Flow](Linkdin/08_clean_white_step_flow.png)

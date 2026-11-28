@@ -24,6 +24,20 @@ I designed and built an **automated, idempotent, serverless AWS Medallion Lakeho
 
 ---
 
+## Live CI/CD Proof & Post-Deployment Execution Flow
+
+### 0.1 GitHub Actions CI (`ci.yml` — 8/8 Gates Passed) & CD (`cd.yml` — S3 + Lambda Rollout)
+Every commit to `main` passes **8/8 automated CI checks** (Gitleaks secret scan, Trivy IaC scan, Python packaging & Pytest, Glue 4.0 Docker container test gate, Bandit SAST + `pip-audit`, and 4 Terraform validations). When **CD (`cd.yml`)** is triggered, it verifies CI passed on that exact commit SHA and deploys:
+- **Glue PySpark Scripts & Package** $\rightarrow$ `s3://solar-fleet-data-prod-213d3bb7/scripts/glue/` (14 scripts + `glue_package.zip` with KMS encryption `alias/solar-fleet-key-prod`).
+- **5 AWS Lambda Functions** (`python3.11`) $\rightarrow$ `solar-fleet-eia-ingestion-prod`, `solar-fleet-nasa-power-ingestion-prod`, `solar-fleet-pvdaq-ingestion-prod`, `solar-fleet-nsrdb-ingestion-prod`, and `solar-fleet-config-validator-prod`.
+- **Post-Deploy Preflight** $\rightarrow$ Runs `solar-fleet-config-validator-prod` (`api_preflight` $\rightarrow$ `ALL_PASSED`). **CD does not auto-start Glue jobs**; execution is triggered either **automatically** by EventBridge Scheduler (`cron(0 6 * * ? *)` Asia/Kolkata with `{"execution_mode": "standard"}`) or **manually** in AWS Step Functions (`solar-fleet-pipeline-prod` with `{"execution_mode": "incremental"}` to resume from DynamoDB watermarks + 14-day Gold lookback).
+
+![GitHub Actions CI 8 of 8 Passed](./cicd_ci_8_of_8_passed.jpg)
+
+![GitHub Actions CD Deploy Succeeded](./cicd_cd_deploy_succeeded.png)
+
+---
+
 ## Chapter 1 — End-to-End Architecture & Orchestration Blueprint
 
 ### 1.1 Step-by-Step Sequential Platform Flow (CI/CD to BI)
@@ -123,9 +137,21 @@ Granular orchestration graph highlighting parallel Bronze ingestion, multi-sourc
 
 ![Glue Job 10 Delta MERGE Fix](./MAN-P2-01_glue10_job_run_success.png)
 
+#### Exact Code Diff (`replaceWhere` $\rightarrow$ `DeltaTable.merge()`)
+Visual diff showing how dynamic-partition `replaceWhere` was replaced with atomic `DeltaTable.merge()` in `10_gold_energy_loss.py` so Spark 3.3 Catalyst no longer hits `ClassCastException`.
+
+![Code Diff replaceWhere vs Delta MERGE](./SS-16_code_diff_replaceWhere_vs_delta_merge.png)
+
 ---
 
-### 4.4 Glue Monitoring Dashboard — Full Recovery Verification
+### 4.4 Quarantine DLQ & Corrupt Record Isolation (`P3-11`)
+**Source Evidence:** `P3-11` | Bad/duplicate records caught by `06_silver_deduplicate.py` and `dq_runner.py` are cleanly routed to S3 `quarantine/` rather than failing silently or polluting Gold tables—verified with zero corrupt objects leaking into Gold.
+
+![Quarantine DLQ Verification](./P3_11_quarantine_dlq_pass.png)
+
+---
+
+### 4.5 Glue Monitoring Dashboard — Full Recovery Verification
 **Source Evidence:** `SS-11` | Chronological AWS Glue Job Run monitoring showing end-to-end production recovery across Bronze (`04_bronze_eia`), Silver (`05`–`07`), `dq_runner`, Gold (`08`–`11`), and `12_publish_redshift` — all finishing `Succeeded` cleanly.
 
 ![Glue Monitoring Dashboard Recovery](./SS-11_glue_monitoring_dashboard_recovery02.png)
@@ -150,6 +176,19 @@ To prove enterprise scalability beyond small dev samples, I executed **Stage 3: 
 - **Reliability:** **32,503 / 32,503 tasks completed with 0 failures (0.0% failure rate)**, and Silver PVDAQ compacted cleanly to **237.27 MiB avg file size**.
 
 ![Spark UI 1TB 32503 Tasks Zero Failures](./SS-08_spark_ui_1tb_32503_tasks_zero_failures.png)
+
+---
+
+### 5.3 Spark Shuffle & Disk Spill Optimization (`INC-03` & Stage 2)
+- **Before (`SS-04`):** `SortMergeJoin` in `07_silver_enrich.py` caused a **14.8 GB shuffle bottleneck** (24m 42s runtime).
+- **After (`SS-05`):** Adding `F.broadcast()` hints on dimension tables eliminated shuffle to **0.0 GB** and cut runtime to **4m 18s (5.7x faster)**.
+- **Disk Spill Tuning (`SS-06`):** Diagnosed **56 GB disk spill** during 100 GB Stage 2 tuning and resolved it via AQE partition tuning (`G.2X` workers + `spark.sql.shuffle.partitions`).
+
+![Spark UI 14GB Shuffle Bottleneck](./SS-04_spark_ui_stage1_14gb_shuffle_bottleneck.png)
+
+![Spark UI Broadcast Join Fix](./SS-05_spark_ui_stage2_broadcast_join_fix.png)
+
+![Spark UI 56GB Disk Spill](./SS-06_spark_ui_stage2_56gb_disk_spill.png)
 
 ---
 
@@ -200,6 +239,16 @@ To prove enterprise scalability beyond small dev samples, I executed **Stage 3: 
 **Source Evidence:** `EVID-P1-10` | 8 active CloudWatch Metric Alarms guarding Step Functions failures (`ExecutionsFailed > 0`), Lambda errors (`Errors > 3`), and API Lambda throttling (`Throttles > 0`), wired to Amazon SNS email alerts and backed by a strict **$50.00 AWS Budgets cap**.
 
 ![CloudWatch Alarms](./MAN-P1-09_cloudwatch_alarms.png)
+
+---
+
+### 7.3 Automated Pytest Suite (219+ Unit Tests) & AWS Budgets FinOps Guardrail
+- **Automated Unit & Contract Tests (`SS-19`):** Full `pytest` verification covering Lambda extractors, DynamoDB lease recovery, schema drift checks, and PySpark transformations.
+- **FinOps Cost Guardrail (`SS-20`):** Proactive AWS Budgets alert protecting the account from unexpected Glue/Redshift spend alongside Redshift 5-minute auto-pause and S3 version cleanup.
+
+![Pytest 219 Unit Tests Passed](./SS-19_pytest_219_unit_tests_passed.png)
+
+![AWS Budgets Alarm](./SS-20_aws_budgets_54_dollar_alarm.png)
 
 ---
 
