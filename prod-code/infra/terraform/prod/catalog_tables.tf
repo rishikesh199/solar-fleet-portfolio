@@ -5,13 +5,13 @@
 locals {
   # Silver Layer Delta Tables
   silver_tables = {
-    "pv_measurements"    = "silver/pv_measurements"
-    "silver_dedup"       = "silver/deduplicated"
-    "silver_enriched"    = "silver/enriched"
-    "nsrdb_hourly"       = "silver/nsrdb_hourly"
-    "nasa_power_hourly"  = "silver/nasa_power_hourly"
-    "eia_generation"     = "silver/eia_generation"
-    "eia_retail_rates"   = "silver/eia_retail_rates"
+    "pv_measurements"   = "silver/pv_measurements"
+    "silver_dedup"      = "silver/deduplicated"
+    "silver_enriched"   = "silver/enriched"
+    "nsrdb_hourly"      = "silver/nsrdb_hourly"
+    "nasa_power_hourly" = "silver/nasa_power_hourly"
+    "eia_generation"    = "silver/eia_generation"
+    "eia_retail_rates"  = "silver/eia_retail_rates"
   }
 
   # Gold Layer Dimensional Delta Tables
@@ -27,14 +27,14 @@ locals {
 
   # Gold Layer Fact Delta Tables
   gold_fact_tables = {
-    "fact_plant_daily"             = "gold/facts/fact_plant_daily"
-    "fact_generation_interval"     = "gold/facts/fact_generation_interval"
-    "fact_weather_hourly"          = "gold/facts/fact_weather_hourly"
-    "fact_energy_loss"             = "gold/facts/fact_energy_loss"
-    "fact_equipment_performance"   = "gold/facts/fact_equipment_performance"
-    "fact_eia_state_monthly"       = "gold/facts/fact_eia_state_monthly"
-    "fact_utility_rates_monthly"   = "gold/facts/fact_utility_rates_monthly"
-    "lineage_bridge"               = "gold/lineage/bridge"
+    "fact_plant_daily"           = "gold/facts/fact_plant_daily"
+    "fact_generation_interval"   = "gold/facts/fact_generation_interval"
+    "fact_weather_hourly"        = "gold/facts/fact_weather_hourly"
+    "fact_energy_loss"           = "gold/facts/fact_energy_loss"
+    "fact_equipment_performance" = "gold/facts/fact_equipment_performance"
+    "fact_eia_state_monthly"     = "gold/facts/fact_eia_state_monthly"
+    "fact_utility_rates_monthly" = "gold/facts/fact_utility_rates_monthly"
+    "lineage_bridge"             = "gold/lineage/bridge"
   }
 
   # Published Serving Parquet Datasets (Athena / Redshift Spectrum)

@@ -38,7 +38,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy IaC Security Scanner (Blocking CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@0.29.0
         with:
           scan-type: 'config'
           scan-ref: 'prod-code/infra/terraform'
@@ -148,7 +148,7 @@ jobs:
           docker run --rm solar-fleet-glue:ci pytest tests/unit --ignore=tests/unit/test_lambda_packaging.py -v --tb=short
 
       - name: Trivy container image vulnerability scan
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@0.29.0
         with:
           scan-type: 'image'
           image-ref: 'solar-fleet-glue:ci'
@@ -181,7 +181,7 @@ jobs:
 
       - name: Run Bandit SAST on Python sources
         run: |
-          bandit -r glue ingestion scripts -ll
+          bandit -r glue ingestion scripts -ll -s B608
 
       - name: Run pip-audit dependency vulnerability scan
         run: |

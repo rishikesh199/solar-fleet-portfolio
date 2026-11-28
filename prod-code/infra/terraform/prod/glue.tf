@@ -31,6 +31,25 @@ resource "aws_glue_catalog_database" "dbs" {
   description = "Production Glue Catalog Database for ${each.key}"
 }
 
+resource "aws_glue_security_configuration" "prod_sec_config" {
+  name = "${var.project_name}-glue-sec-config-${var.environment}"
+
+  encryption_configuration {
+    cloudwatch_encryption {
+      cloudwatch_encryption_mode = "SSE-KMS"
+      kms_key_arn                = aws_kms_key.prod_key.arn
+    }
+    job_bookmarks_encryption {
+      job_bookmarks_encryption_mode = "CSE-KMS"
+      kms_key_arn                   = aws_kms_key.prod_key.arn
+    }
+    s3_encryption {
+      s3_encryption_mode = "SSE-KMS"
+      kms_key_arn        = aws_kms_key.prod_key.arn
+    }
+  }
+}
+
 resource "aws_glue_job" "jobs" {
   for_each               = toset(local.jobs)
   name                   = "${var.project_name}-${each.key}-${var.environment}"
@@ -40,6 +59,7 @@ resource "aws_glue_job" "jobs" {
   number_of_workers      = 2
   timeout                = 60
   max_retries            = 1
+  security_configuration = aws_glue_security_configuration.prod_sec_config.name
 
   execution_property {
     max_concurrent_runs = 5
